@@ -1,0 +1,111 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-agent"
+version = "1.0.0"
+description = "Open-source AI gaming companion for Steam: Push-To-Talk in-game voice, per-game journal memory (SQLite + FTS5), screen vision, Win32 HUD overlay, and Discord bot."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Juan Cruz Estevez" }]
+keywords = ["steam", "gaming", "ai-agent", "voice-assistant", "langchain", "pywebview", "sqlite-fts5"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "langchain-core>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-text-splitters>=0.3.0",
+    "langchain-groq>=0.2.0",
+    "langchain-google-genai>=2.0.0",
+    "langchain-openai>=0.2.0",
+    "langchain-anthropic>=0.2.0",
+    "requests>=2.31.0",
+    "ddgs>=9.0.0",
+    "youtube-transcript-api>=1.0.0",
+    "beautifulsoup4>=4.12.0",
+    "rank-bm25>=0.2.2",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "mss>=10.0.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+voice = [
+    "edge-tts>=7.0.0",
+    "numpy>=1.26.0",
+    "pygame>=2.6.0",
+    "pynput>=1.7.7",
+    "sounddevice>=0.5.0",
+    "faster-whisper>=1.1.0",
+]
+voice-whisper = [
+    "openai-whisper>=20240930",
+]
+discord = [
+    "discord.py>=2.4.0",
+]
+gui = [
+    "pywebview>=5.3.0",
+]
+gui-linux = [
+    "pywebview>=5.3.0",
+    "PyQt6>=6.7.0",
+    "PyQt6-WebEngine>=6.7.0",
+]
+dev = [
+    "numpy>=1.26.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+build = [
+    "pyinstaller>=6.10.0",
+    "pywebview>=5.3.0",
+    "edge-tts>=7.0.0",
+    "numpy>=1.26.0",
+    "pygame>=2.6.0",
+    "pynput>=1.7.7",
+    "sounddevice>=0.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/juancruzestevez/SteamAgent"
+Repository = "https://github.com/juancruzestevez/SteamAgent"
+Issues = "https://github.com/juancruzestevez/SteamAgent/issues"
+Changelog = "https://github.com/juancruzestevez/SteamAgent/blob/main/CHANGELOG.md"
+
+[project.scripts]
+steam-agent = "src.main:main"
+steam-agent-voice = "src.voice:main"
+steam-agent-discord = "src.bot:main"
+steam-agent-gui = "src.ui.app:start_gui"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

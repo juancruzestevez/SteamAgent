@@ -3,13 +3,21 @@
 data/
 *.db
 
-# Archivos de Python
+# Archivos de Python y build
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 *.py[cod]
 *$py.class
 *.so
 .Python
+build/
+dist/
+*.egg-info/
+packaging/steamagent.ico
+
+# Configuraciones locales de asistentes IA
+.agents/
 
 # Entornos virtuales
 venv/

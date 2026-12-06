@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Test (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+
+    env:
+      STEAMAGENT_DISABLE_OVERLAY: "1"
+      STEAMAGENT_DISABLE_TRAY: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install core and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,discord]"
+
+      - name: Lint with Ruff
+        run: ruff check src tests
+
+      - name: Run Pytest
+        run: pytest -v
+
+  frontend-syntax:
+    name: Validate Desktop UI JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check inline JS syntax in index.html
+        run: |
+          python3 -c "import re, pathlib; html = pathlib.Path('src/ui/templates/index.html').read_text(encoding='utf-8'); scripts = re.findall(r'<script[^>]*>([\s\S]*?)</script>', html); pathlib.Path('/tmp/ui_check.js').write_text('\n'.join(scripts), encoding='utf-8')"
+          node --check /tmp/ui_check.js

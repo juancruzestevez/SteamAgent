@@ -1,0 +1,79 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in SteamAgent
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please **never paste your API keys or `.env` file contents** here.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Describe the issue and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation method
+      options:
+        - Windows Portable Executable (.exe from Releases)
+        - Python source (setup.ps1 / setup.sh / pip)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode used
+      options:
+        - Desktop App (GUI + Voice)
+        - Voice only (src.voice)
+        - CLI (src.main)
+        - Discord Bot (src.bot)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Active LLM provider
+      options:
+        - Groq
+        - Gemini
+        - OpenAI
+        - Claude (Anthropic)
+        - Not configured yet
+    validations:
+      required: true
+
+  - type: input
+    id: env_info
+    attributes:
+      label: OS & Python version
+      placeholder: "e.g. Windows 11 23H2, Python 3.12 (or SteamAgent v1.0.0 .exe)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open SteamAgent
+        2. Press F9 while playing...
+        3. See error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (sanitize any secrets!)
+      description: Paste relevant lines from `data/steam_agent.log` if available.
+      render: text

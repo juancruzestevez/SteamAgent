@@ -1,0 +1,36 @@
+name: Feature Request
+description: Suggest an idea, integration, or improvement for SteamAgent
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What gameplay or workflow scenario would this improve?
+      placeholder: "e.g. While playing RPGs, I wish SteamAgent could..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision this working.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Per-Game Journal / Memory
+        - Voice (STT / TTS / Push-To-Talk)
+        - Desktop UI / HUD Overlay / System Tray
+        - Steam Integration / Tools
+        - Screen Vision
+        - Discord Bot
+        - Packaging / Cross-platform
+    validations:
+      required: true

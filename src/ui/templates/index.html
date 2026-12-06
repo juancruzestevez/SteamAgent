@@ -1,453 +1,2358 @@
 <!DOCTYPE html>
-<html class="dark" lang="es">
+<html lang="es">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>SteamAgent Desktop - AI Gaming Companion</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts Inter & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            obsidian: {
-              base: '#0a0d14',
-              surface: '#0f141f',
-              card: '#141a26',
-              border: '#1f293d',
-              borderLight: '#2c3954'
-            },
-            steam: {
-              blue: '#38bdf8',
-              hover: '#0284c7',
-              dark: '#171a21',
-              light: '#2a475e'
-            },
-            neonEmerald: {
-              DEFAULT: '#10b981',
-              glow: 'rgba(16, 185, 129, 0.45)'
-            },
-            electricViolet: {
-              DEFAULT: '#8b5cf6',
-              glow: 'rgba(139, 92, 246, 0.45)'
-            }
-          },
-          boxShadow: {
-            'glow-emerald': '0 0 24px -3px rgba(16, 185, 129, 0.4)',
-            'glow-violet': '0 0 24px -3px rgba(139, 92, 246, 0.45)',
-            'glow-steam': '0 0 20px -2px rgba(56, 189, 248, 0.4)',
-            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.45)'
-          },
-          animation: {
-            'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'wave-bar': 'waveBar 1.2s ease-in-out infinite alternate',
-          },
-          keyframes: {
-            pulseGlow: {
-              '0%, 100%': { opacity: '1', transform: 'scale(1)' },
-              '50%': { opacity: '.65', transform: 'scale(0.96)' },
-            },
-            waveBar: {
-              '0%': { height: '6px' },
-              '100%': { height: '24px' }
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SteamAgent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
-    /* Custom Scrollbar */
+    :root {
+      /* Core palette (Valve Steel + Signal Amber) */
+      --bg-rail: #12161c;
+      --bg-canvas: #181e26;
+      --bg-surface: #212934;
+      --bg-hover: #283240;
+      --bg-active: #2c3747;
+      --border: #2e3947;
+      --border-strong: #3f4f63;
+
+      --accent-amber: #e8a33d;
+      --accent-amber-soft: rgba(232, 163, 61, 0.14);
+      --accent-amber-border: rgba(232, 163, 61, 0.42);
+      --accent-steam: #4fa3ff;
+      --accent-steam-hover: #3b93f5;
+      --accent-steam-soft: rgba(79, 163, 255, 0.14);
+
+      --text-primary: #edf1f7;
+      --text-secondary: #9aa8ba;
+      --text-muted: #6c7c91;
+
+      --success: #46b87a;
+      --danger: #e05d5d;
+
+      /* Geometry */
+      --radius-lg: 10px;
+      --radius-md: 6px;
+      --radius-sm: 4px;
+
+      /* Type */
+      --font-sans: "Barlow", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-rail);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent-steam);
+      outline-offset: 2px;
+    }
+
+    /* Scrollbars */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 20, 31, 0.6);
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #232d42;
-      border-radius: 9999px;
+      background: #2f3a49;
+      border-radius: 99px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #38bdf8;
+      background: #445469;
     }
 
-    .glass-panel {
-      background: linear-gradient(135deg, rgba(20, 26, 38, 0.72) 0%, rgba(13, 17, 25, 0.88) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+    /* ============================================================
+       APP SHELL
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      border: 1px solid var(--border);
+      background: var(--bg-rail);
+      position: relative;
     }
 
-    .glass-input {
-      background: rgba(10, 13, 20, 0.75);
-      border: 1px solid #1f293d;
-      transition: all 0.2s ease;
-    }
-    .glass-input:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    /* Slim native-style titlebar */
+    .titlebar {
+      height: 36px;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 0 14px;
+      flex-shrink: 0;
+      -webkit-app-region: drag;
     }
 
-    .audio-bar {
-      transition: height 0.15s ease;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+    }
+
+    .brand-mark {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      -webkit-app-region: no-drag;
+    }
+
+    .win-btn {
+      width: 40px;
+      height: 35px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .win-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .win-btn.win-close:hover {
+      background: #c83e3e;
+      color: #ffffff;
+    }
+
+    /* Workspace body: Left Rail + Right Main Canvas */
+    .workspace {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ============================================================
+       LEFT NAVIGATION RAIL (Steam / Xbox Launcher Shell)
+       ============================================================ */
+    .sidebar {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px 12px;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* Steam Player Profile Block */
+    .player-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .player-avatar-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .player-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: #181e26;
+      border: 1px solid var(--border-strong);
+      display: block;
+    }
+
+    .player-presence {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      border: 2px solid var(--bg-surface);
+    }
+    .player-presence.is-online {
+      background: var(--accent-steam);
+    }
+    .player-presence.is-playing {
+      background: var(--accent-amber);
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-sub.is-playing {
+      color: var(--accent-amber);
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Navigation list */
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-item:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .nav-item.is-active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent-steam);
+    }
+
+    /* Per-Game Threads Section in Left Rail */
+    .threads-section {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .threads-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 0 8px;
+    }
+
+    .threads-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .threads-add-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .threads-add-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .threads-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 2px;
+    }
+
+    .thread-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 8px 7px 10px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .thread-item:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .thread-item.is-active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .thread-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent-steam);
+    }
+    .thread-item.is-active.is-running::before {
+      background: var(--accent-amber);
+    }
+
+    .thread-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .thread-item.is-active .thread-dot {
+      background: var(--accent-steam);
+      opacity: 1;
+    }
+    .thread-item.is-running .thread-dot {
+      background: var(--accent-amber);
+      opacity: 1;
+      box-shadow: 0 0 6px rgba(232, 163, 61, 0.55);
+    }
+
+    .thread-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread-badge {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      background: var(--bg-rail);
+      border: 1px solid var(--border);
+      padding: 0 5px;
+      border-radius: 99px;
+      line-height: 17px;
+      flex-shrink: 0;
+    }
+    .thread-item.is-active .thread-badge {
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .thread-del {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .thread-item:hover .thread-del {
+      display: inline-flex;
+    }
+    .thread-item:hover .thread-badge.has-del {
+      display: none;
+    }
+    .thread-del:hover {
+      background: rgba(224, 93, 93, 0.16);
+      color: var(--danger);
+    }
+
+    /* ============================================================
+       COMMS DECK (Distinctive Hardware-Tactile Voice Dock)
+       ============================================================ */
+    .comms-deck {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      --mic-level: 0;
+      transition:
+        border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.28s ease;
+    }
+
+    .comms-deck.is-live {
+      border-color: var(--accent-amber-border);
+      background: linear-gradient(180deg, rgba(232, 163, 61, 0.08) 0%, var(--bg-surface) 100%);
+    }
+
+    .comms-deck.is-recording {
+      border-color: rgba(245, 166, 35, 0.85);
+      background: linear-gradient(180deg, rgba(245, 166, 35, 0.16) 0%, var(--bg-surface) 100%);
+      box-shadow:
+        0 0 0 1px rgba(245, 166, 35, 0.35),
+        0 0 calc(16px + var(--mic-level) * 14px) rgba(245, 166, 35, calc(0.24 + var(--mic-level) * 0.30));
+    }
+
+    .comms-deck.is-thinking {
+      border-color: rgba(79, 163, 255, 0.65);
+      background: linear-gradient(180deg, rgba(79, 163, 255, 0.12) 0%, var(--bg-surface) 100%);
+      box-shadow:
+        0 0 0 1px rgba(79, 163, 255, 0.24),
+        0 0 18px rgba(79, 163, 255, 0.20);
+    }
+
+    .comms-deck.is-speaking {
+      border-color: rgba(70, 184, 122, 0.60);
+      background: linear-gradient(180deg, rgba(70, 184, 122, 0.11) 0%, var(--bg-surface) 100%);
+      box-shadow: 0 0 16px rgba(70, 184, 122, 0.16);
+    }
+
+    .comms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .comms-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .comms-indicator {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .comms-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition:
+        background 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease;
+    }
+    .comms-deck.is-live .comms-led {
+      background: var(--accent-amber);
+      box-shadow: 0 0 6px rgba(232, 163, 61, 0.55);
+    }
+    .comms-deck.is-recording .comms-led {
+      background: #ffd680;
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.95);
+      transform: scale(calc(1.05 + var(--mic-level) * 0.35));
+    }
+    .comms-deck.is-speaking .comms-led {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(70, 184, 122, 0.75);
+    }
+    .comms-deck.is-error .comms-led {
+      background: var(--danger);
+      box-shadow: 0 0 8px rgba(224, 93, 93, 0.65);
+    }
+    .comms-deck.is-thinking .comms-led {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    /* Orbiting loader mostrado suavemente en TRANSCRIBING / THINKING */
+    .comms-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(79, 163, 255, 0.22);
+      border-top-color: var(--accent-steam);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .comms-deck.is-thinking .comms-spinner {
+      opacity: 1;
+      transform: scale(1);
+      animation: orbitSpin 0.85s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .comms-state-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      min-width: 26px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .comms-deck.is-live .keycap {
+      color: var(--accent-amber);
+      border-color: var(--accent-amber-border);
+    }
+    .comms-deck.is-recording .keycap {
+      color: #ffd680;
+      border-color: rgba(245, 166, 35, 0.8);
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.35);
+    }
+    .comms-deck.is-thinking .keycap {
+      color: var(--accent-steam);
+      border-color: rgba(79, 163, 255, 0.48);
+    }
+
+    .comms-detail {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Tactile signal meter (reactivo al nivel real del micrófono al grabar) */
+    .signal-track {
+      height: 3px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--bg-rail);
+      overflow: hidden;
+      position: relative;
+    }
+    .signal-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--accent-amber);
+      transition: width 0.16s ease, background 0.24s ease, opacity 0.2s ease;
+    }
+    .comms-deck.is-live .signal-fill {
+      width: 24%;
+      opacity: 0.45;
+    }
+    .comms-deck.is-recording .signal-fill {
+      width: calc(28% + var(--mic-level) * 72%);
+      opacity: 1;
+      background: linear-gradient(90deg, var(--accent-amber) 0%, #ffd680 100%);
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.75);
+      animation: none;
+    }
+    .comms-deck.is-thinking .signal-fill {
+      width: 42%;
+      opacity: 1;
+      background: var(--accent-steam);
+      animation: signalSweep 1.0s ease-in-out infinite alternate;
+    }
+    .comms-deck.is-speaking .signal-fill {
+      width: 46%;
+      opacity: 0.95;
+      background: var(--success);
+      animation: signalSweep 1.2s ease-in-out infinite alternate;
+    }
+    .comms-deck.is-busy:not(.is-recording):not(.is-thinking):not(.is-speaking) .signal-fill {
+      width: 45%;
+      opacity: 1;
+      animation: signalSweep 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes signalSweep {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(135%); }
+    }
+
+    .comms-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .comms-btn:hover {
+      background: var(--bg-active);
+      border-color: #52647d;
+    }
+    .comms-deck.is-live .comms-btn {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #12161c;
+    }
+    .comms-deck.is-live .comms-btn:hover {
+      background: #f0b151;
+    }
+
+    .comms-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* Anti-spoiler inline toggle switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .switch-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .switch-row:hover .switch-label {
+      color: var(--text-primary);
+    }
+
+    .toggle-pill {
+      width: 32px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--bg-rail);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .toggle-pill.is-on {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+    }
+    .toggle-pill.is-on::after {
+      transform: translateX(14px);
+      background: var(--accent-amber);
+    }
+
+    /* ============================================================
+       MAIN CANVAS
+       ============================================================ */
+    .canvas {
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+    }
+
+    .view-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .view-panel.is-hidden {
+      display: none;
+    }
+
+    /* Context bar inside Chat view */
+    .context-strip {
+      height: 48px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .context-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .context-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .context-dot.is-playing {
+      background: var(--accent-amber);
+    }
+    .context-dot.is-online {
+      background: var(--accent-steam);
+    }
+
+    .context-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .context-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .ghost-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ghost-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .ghost-btn.is-active {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .context-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .goal-pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber-border);
+      line-height: 17px;
+    }
+
+    /* ============================================================
+       JOURNAL DRAWER (Diario de Partida por juego)
+       ============================================================ */
+    .journal-drawer {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      bottom: 0;
+      width: 348px;
+      max-width: 92%;
+      background: var(--bg-rail);
+      border-left: 1px solid var(--border);
+      box-shadow: -14px 0 32px rgba(0, 0, 0, 0.42);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+    .journal-drawer.is-open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .journal-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .journal-head-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .journal-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .journal-stats {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .journal-toolbar {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .journal-tool-btn {
+      flex: 1;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .journal-tool-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .journal-tool-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .journal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      user-select: text;
+    }
+
+    .j-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .j-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .j-input,
+    .j-textarea {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13px;
+      padding: 7px 10px;
+      transition: border-color 0.12s ease;
+    }
+    .j-input:focus,
+    .j-textarea:focus {
+      outline: none;
+      border-color: var(--accent-steam);
+    }
+    .j-textarea {
+      resize: vertical;
+      min-height: 62px;
+      line-height: 1.45;
+    }
+
+    .j-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .j-list-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 2px;
+    }
+
+    .j-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+
+    .j-check {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: transparent;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+    .j-check:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .j-item-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .j-item.is-done .j-item-text {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+    }
+
+    .j-item-remove {
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .j-item-remove:hover {
+      background: rgba(224, 93, 93, 0.16);
+      color: var(--danger);
+    }
+
+    .j-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .j-add-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.12s ease;
+    }
+    .j-add-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .journal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .journal-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* New Game Modal Installed List */
+    .installed-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      padding: 6px;
+    }
+
+    .installed-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .installed-option:hover {
+      background: var(--bg-surface);
+    }
+    .installed-option-id {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Conversation stream */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 20px;
+      user-select: text;
+    }
+
+    .chat-inner {
+      max-width: 68ch;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Empty state = invitation to act */
+    .empty-state {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      user-select: none;
+    }
+    .empty-state.is-hidden {
+      display: none;
+    }
+
+    .empty-heading {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .empty-copy {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 54ch;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 600px;
+    }
+
+    .starter-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .starter-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+    .starter-icon {
+      color: var(--accent-steam);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .starter-btn.is-amber .starter-icon {
+      color: var(--accent-amber);
+    }
+    .starter-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .starter-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Editorial message entries (no SaaS bubble soup) */
+    .message-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .message-entry.is-assistant .message-meta {
+      color: var(--accent-steam);
+    }
+
+    .voice-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .message-body {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message-entry.is-user .message-body {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .message-entry.is-assistant .message-body {
+      padding-left: 12px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .thinking-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent-steam);
+      animation: hudFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .thinking-spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(79, 163, 255, 0.24);
+      border-top-color: var(--accent-steam);
+      animation: orbitSpin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes hudFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 12px 28px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-canvas);
+      flex-shrink: 0;
+    }
+
+    .composer-box {
+      max-width: 68ch;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 8px 8px 8px 14px;
+      transition: border-color 0.14s ease;
+    }
+    .composer-box:focus-within {
+      border-color: var(--accent-steam);
+      box-shadow: 0 0 0 1px rgba(79, 163, 255, 0.35);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.45;
+      resize: none;
+      max-height: 120px;
+      min-height: 24px;
+      padding: 4px 0;
+      outline: none;
+    }
+    .composer-input:focus-visible {
+      outline: none;
+    }
+    .composer-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-steam);
+      color: #0d131a;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+    .send-btn:hover {
+      background: var(--accent-steam-hover);
+    }
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ============================================================
+       SETTINGS VIEW (Xbox / Steam Native Single-Column List)
+       ============================================================ */
+    .settings-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px 32px;
+    }
+
+    .settings-inner {
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .settings-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .group-heading {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .group-desc {
+      margin: -8px 0 2px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Segmented provider selector */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--bg-rail);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      height: 34px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+    .seg-btn.is-active {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field-row.ratio-2-1 {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field-link {
+      font-size: 12px;
+      color: var(--accent-steam);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .field-link:hover {
+      text-decoration: underline;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      transition: border-color 0.12s ease;
+    }
+    .text-input.is-secret {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding-right: 36px;
+    }
+    .text-input.is-mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .text-input:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--accent-steam);
+    }
+    .select-input option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .eye-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    /* Sticky settings footer */
+    .settings-footer {
+      height: 58px;
+      padding: 0 32px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-rail);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .conn-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .conn-dot.is-ok { background: var(--success); }
+    .conn-dot.is-warn { background: var(--accent-amber); }
+    .conn-dot.is-err { background: var(--danger); }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-steam);
+      color: #0d131a;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .btn-primary:hover {
+      background: var(--accent-steam-hover);
+    }
+
+    /* ============================================================
+       TOAST & MODAL
+       ============================================================ */
+    .toast {
+      position: absolute;
+      right: 24px;
+      bottom: 72px;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent-steam);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 40;
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.is-warn {
+      border-left-color: var(--accent-amber);
+    }
+    .toast.is-error {
+      border-left-color: var(--danger);
+    }
+    .toast-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .toast-msg {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 13, 18, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+    .modal-backdrop.is-hidden {
+      display: none;
+    }
+
+    .modal-box {
+      width: 420px;
+      max-width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .modal-steps {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-steps strong {
+      color: var(--text-primary);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .workspace {
+        grid-template-columns: 200px 1fr;
+      }
+      .starter-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
-<body class="bg-[#07090e] text-slate-200 antialiased font-sans select-none flex items-center justify-center min-h-screen p-0 overflow-hidden">
+<body>
+  <div class="app-shell">
 
-  <!-- Main Window Frame (Compact desktop window 960x680) -->
-  <div class="w-[960px] h-[680px] bg-obsidian-base border border-obsidian-borderLight/40 shadow-2xl overflow-hidden flex flex-col relative ring-1 ring-white/10">
-
-    <!-- Top Window Chrome / Header Bar -->
-    <header class="h-14 bg-obsidian-surface/90 border-b border-obsidian-border flex items-center justify-between px-5 backdrop-blur-md z-30 shrink-0">
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3">
-        <div class="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-electricViolet/30 to-steam-blue/20 border border-steam-blue/40 shadow-glow-steam">
-          <i class="w-5 h-5 text-steam-blue" data-lucide="gamepad-2"></i>
-          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-neonEmerald shadow-[0_0_8px_#10b981]"></span>
-        </div>
-        <div class="flex flex-col">
-          <div class="flex items-center gap-2">
-            <span class="text-base font-bold tracking-tight text-white flex items-center">
-              Steam<span class="text-steam-blue">Agent</span>
-            </span>
-            <span class="text-[10px] uppercase font-mono tracking-wider font-semibold px-1.5 py-0.5 rounded bg-steam-blue/15 text-steam-blue border border-steam-blue/30">v1.2 PRO</span>
-          </div>
-          <span class="text-[11px] text-slate-400 font-medium tracking-wide">AI Gaming Companion</span>
-        </div>
-      </div>
-
-      <!-- Center Status Badge -->
-      <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 shadow-[0_0_14px_rgba(239,68,68,0.2)] transition-all duration-300" id="serviceStatusBadge">
-        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#ef4444]" id="statusPulseDot"></span>
-        <span class="text-xs font-semibold text-rose-300 flex items-center gap-1.5 font-mono" id="statusText">
-          <span>● DETENIDO</span>
-          <span class="text-[10px] text-rose-300/80 font-sans font-normal">(Haz clic en Activar Asistente)</span>
+    <!-- Slim Native-Style Title Bar (draggable in frameless mode) -->
+    <header class="titlebar pywebview-drag-region">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M6 12h4M8 10v4"/>
+            <circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"/>
+          </svg>
         </span>
+        <strong>SteamAgent</strong>
       </div>
 
-      <!-- Window Control Action Buttons -->
-      <div class="flex items-center gap-1.5">
-        <button onclick="minimizeWindow()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/60 transition" title="Minimizar ventana">
-          <i class="w-4 h-4" data-lucide="minus"></i>
+      <div class="window-controls">
+        <button class="win-btn" type="button" onclick="minimizeWindow()" title="Minimizar" aria-label="Minimizar">
+          <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4">
+            <line x1="2" y1="6" x2="10" y2="6"/>
+          </svg>
         </button>
-        <button onclick="closeWindow()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Cerrar ventana">
-          <i class="w-4 h-4" data-lucide="x"></i>
+        <button id="winCloseBtn" class="win-btn win-close" type="button" onclick="closeWindow()" title="Ocultar en la bandeja del sistema" aria-label="Ocultar en la bandeja del sistema">
+          <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/>
+            <line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/>
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- App Body Content Area (No scroll, compact grid) -->
-    <main class="flex-1 p-4 grid grid-cols-12 gap-3.5 overflow-hidden">
+    <div class="workspace">
 
-      <!-- HERO CARD: Estado del Servicio & Control Global -->
-      <section class="col-span-12 glass-panel rounded-xl p-3.5 flex items-center justify-between border-obsidian-borderLight relative overflow-hidden group">
-        <div class="absolute -right-20 -top-20 w-60 h-60 bg-gradient-to-br from-rose-500/10 to-transparent blur-3xl pointer-events-none transition-all duration-700" id="heroAura"></div>
-        <div class="flex items-center gap-5 z-10">
-          <!-- Big Toggle Power Switch Button -->
-          <button class="flex items-center gap-3 px-5 py-2.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-300 bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] border border-rose-400/40 active:scale-[0.98]" id="toggleServiceBtn" onclick="toggleAssistantService()">
-            <div class="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center" id="serviceIconWrap">
-              <i class="w-3.5 h-3.5 text-white" data-lucide="power"></i>
-            </div>
-            <span id="serviceBtnLabel">ACTIVAR ASISTENTE</span>
+      <!-- ============================================================
+           LEFT NAVIGATION RAIL
+           ============================================================ -->
+      <aside class="sidebar">
+        <!-- Player Card -->
+        <div class="player-card">
+          <div class="player-avatar-wrap">
+            <img id="steamAvatar" class="player-avatar" alt="Avatar de Steam" src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"/>
+            <span id="playerPresenceDot" class="player-presence"></span>
+          </div>
+          <div class="player-meta">
+            <div id="steamPersonaName" class="player-name">Sin conectar</div>
+            <div id="steamSubStatus" class="player-sub">Configura tu cuenta</div>
+          </div>
+          <button class="icon-btn" type="button" onclick="refreshSteamData()" title="Actualizar perfil de Steam" aria-label="Actualizar perfil de Steam">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
           </button>
-
-          <!-- Voice / Audio Visualizer Wave -->
-          <div class="flex items-center gap-3 bg-obsidian-base/80 px-4 py-2 rounded-xl border border-obsidian-border">
-            <div class="flex items-center gap-1.5 h-6 opacity-30" id="audioVisualizer">
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-2 animate-wave-bar" style="animation-delay: 0.1s"></span>
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-5 animate-wave-bar" style="animation-delay: 0.3s"></span>
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-3 animate-wave-bar" style="animation-delay: 0.2s"></span>
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-6 animate-wave-bar" style="animation-delay: 0.4s"></span>
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-2 animate-wave-bar" style="animation-delay: 0.15s"></span>
-              <span class="w-1 bg-neonEmerald rounded-full audio-bar h-4 animate-wave-bar" style="animation-delay: 0.25s"></span>
-            </div>
-            <div class="flex flex-col">
-              <span class="text-[11px] font-semibold text-slate-200">Reconocimiento por Voz</span>
-              <span class="text-[10px] text-slate-400 flex items-center gap-1">
-                <i class="w-3 h-3 text-neonEmerald" data-lucide="mic"></i> Micrófono / Whisper Local
-              </span>
-            </div>
-          </div>
         </div>
 
-        <!-- Shortcut & Performance badges -->
-        <div class="flex items-center gap-3 z-10">
-          <div class="flex items-center gap-2 px-3 py-1.5 bg-electricViolet/10 border border-electricViolet/30 rounded-lg">
-            <i class="w-3.5 h-3.5 text-electricViolet" data-lucide="sparkles"></i>
-            <span class="text-xs text-purple-200 font-medium">Atajo Global:</span>
-            <kbd class="px-2 py-0.5 rounded bg-electricViolet/25 border border-electricViolet/50 text-white font-mono text-xs font-bold shadow-inner">
-              F9
-            </kbd>
-          </div>
-          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-900/60 border border-obsidian-border rounded-lg text-xs font-mono text-slate-400">
-            <span class="flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Modo: <span class="text-slate-200">Push-To-Talk</span>
-            </span>
-          </div>
-        </div>
-      </section>
+        <!-- Navigation -->
+        <nav class="nav-list" aria-label="Secciones">
+          <button id="nav-chat" class="nav-item is-active" type="button" onclick="switchView('chat')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span>Conversación</span>
+          </button>
+          <button id="nav-config" class="nav-item" type="button" onclick="switchView('config')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Configuración</span>
+          </button>
+        </nav>
 
-      <!-- LEFT COLUMN: AI Configuration Panel -->
-      <section class="col-span-6 glass-panel rounded-xl p-4 flex flex-col justify-between border-obsidian-borderLight">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between pb-1 border-b border-obsidian-border">
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-lg bg-electricViolet/20 border border-electricViolet/40 flex items-center justify-center">
-                <i class="w-3.5 h-3.5 text-electricViolet" data-lucide="bot"></i>
-              </div>
-              <h2 class="text-sm font-bold text-white tracking-wide">Configuración de Inteligencia Artificial</h2>
-            </div>
-            <span class="text-[10px] font-mono text-electricViolet bg-electricViolet/10 px-2 py-0.5 rounded border border-electricViolet/30">Motor LLM</span>
-          </div>
-
-          <!-- Provider Tabs -->
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1.5">Proveedor de IA</label>
-            <div class="grid grid-cols-4 gap-1.5 bg-obsidian-base/90 p-1 rounded-xl border border-obsidian-border" id="providerSelector">
-              <!-- OpenAI -->
-              <button id="tab-openai" class="provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-electricViolet/50 bg-electricViolet/15 text-white transition-all text-center" onclick="selectProvider('openai')">
-                <i class="w-4 h-4 text-emerald-400 mb-0.5" data-lucide="cpu"></i>
-                <span class="text-[11px] font-semibold leading-tight">OpenAI</span>
-                <span class="text-[9px] text-slate-400">ChatGPT</span>
-              </button>
-              <!-- Groq -->
-              <button id="tab-groq" class="provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-transparent hover:border-obsidian-borderLight text-slate-400 hover:text-slate-200 transition-all text-center" onclick="selectProvider('groq')">
-                <i class="w-4 h-4 text-amber-400 mb-0.5" data-lucide="zap"></i>
-                <span class="text-[11px] font-semibold leading-tight">Groq</span>
-                <span class="text-[9px] text-slate-500">Llama 3</span>
-              </button>
-              <!-- Google Gemini -->
-              <button id="tab-gemini" class="provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-transparent hover:border-obsidian-borderLight text-slate-400 hover:text-slate-200 transition-all text-center" onclick="selectProvider('gemini')">
-                <i class="w-4 h-4 text-sky-400 mb-0.5" data-lucide="sparkle"></i>
-                <span class="text-[11px] font-semibold leading-tight">Google</span>
-                <span class="text-[9px] text-slate-500">Gemini</span>
-              </button>
-              <!-- Anthropic -->
-              <button id="tab-anthropic" class="provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-transparent hover:border-obsidian-borderLight text-slate-400 hover:text-slate-200 transition-all text-center" onclick="selectProvider('anthropic')">
-                <i class="w-4 h-4 text-rose-400 mb-0.5" data-lucide="brain-circuit"></i>
-                <span class="text-[11px] font-semibold leading-tight">Anthropic</span>
-                <span class="text-[9px] text-slate-500">Claude</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- API Key Input -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-slate-300 flex items-center gap-1.5" for="aiApiKey">
-                <span>API Secret Key</span>
-                <span class="text-[10px] text-electricViolet font-mono" id="providerBadgeLabel">(OpenAI)</span>
-              </label>
-              <a id="providerKeyLink" class="text-[10px] text-steam-blue hover:underline" href="https://platform.openai.com/api-keys" target="_blank">Obtener key</a>
-            </div>
-            <div class="relative flex items-center">
-              <div class="absolute left-3 text-slate-500 pointer-events-none">
-                <i class="w-4 h-4" data-lucide="lock"></i>
-              </div>
-              <input class="glass-input w-full pl-9 pr-10 py-2 rounded-lg text-xs font-mono text-slate-100 placeholder-slate-600 focus:outline-none" id="aiApiKey" placeholder="sk-..." type="password" oninput="onKeyInputChange()"/>
-              <button class="absolute right-2.5 text-slate-400 hover:text-white p-1 rounded transition" onclick="togglePasswordVisibility('aiApiKey', this)" type="button">
-                <i class="w-4 h-4" data-lucide="eye"></i>
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
-              <i class="w-3 h-3 text-emerald-400" data-lucide="shield-check"></i> Clave guardada localmente en tu archivo .env
-            </p>
-          </div>
-
-          <!-- Model Selector Dropdown -->
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1" for="aiModelSelect">Modelo de Respuesta</label>
-            <div class="relative">
-              <select class="glass-input w-full px-3 py-2 rounded-lg text-xs font-sans text-slate-200 focus:outline-none appearance-none cursor-pointer" id="aiModelSelect">
-                <option class="bg-obsidian-surface text-white" value="gpt-4o-mini">gpt-4o-mini (Ultra rápido, recomendado para partidas)</option>
-                <option class="bg-obsidian-surface text-white" value="gpt-4o">gpt-4o (Máxima precisión táctica y visión)</option>
-              </select>
-              <div class="absolute right-3 top-2.5 text-slate-400 pointer-events-none">
-                <i class="w-4 h-4" data-lucide="chevron-down"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-obsidian-border/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1">
-            <i class="w-3.5 h-3.5 text-slate-400" data-lucide="sliders"></i> Estilo de Asistente:
-          </span>
-          <div class="flex items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 text-[10px] border border-slate-700">Sommelier Gamer</span>
-            <span class="px-2 py-0.5 rounded-full bg-electricViolet/10 text-electricViolet text-[10px] border border-electricViolet/30">Voz Neuronal</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- RIGHT COLUMN: Steam Integration Panel -->
-      <section class="col-span-6 glass-panel rounded-xl p-4 flex flex-col justify-between border-obsidian-borderLight">
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between pb-1 border-b border-obsidian-border">
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-lg bg-steam-blue/20 border border-steam-blue/40 flex items-center justify-center">
-                <i class="w-3.5 h-3.5 text-steam-blue" data-lucide="gamepad"></i>
-              </div>
-              <h2 class="text-sm font-bold text-white tracking-wide">Integración con Steam</h2>
-            </div>
-            <span class="text-[10px] font-mono text-steam-blue bg-steam-blue/10 px-2 py-0.5 rounded border border-steam-blue/30">SteamWorks API</span>
-          </div>
-
-          <!-- Connected Steam Profile Card -->
-          <div class="p-2.5 rounded-xl bg-gradient-to-r from-steam-dark to-obsidian-card border border-steam-blue/30 flex items-center justify-between" id="steamProfileCard">
-            <div class="flex items-center gap-3">
-              <div class="relative">
-                <img id="steamAvatar" alt="Avatar" class="w-10 h-10 rounded-lg object-cover border border-steam-blue bg-slate-800" src="https://avatars.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg"/>
-                <span id="steamOnlineDot" class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-neonEmerald border-2 border-obsidian-card shadow-[0_0_8px_#10b981]"></span>
-              </div>
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span id="steamPersonaName" class="text-xs font-bold text-white tracking-wide">Cargando perfil...</span>
-                  <span id="steamStatusTag" class="text-[9px] px-1.5 py-0.2 rounded bg-neonEmerald/20 text-emerald-400 border border-neonEmerald/30 font-semibold font-mono">CONECTADO</span>
-                </div>
-                <p class="text-[11px] text-slate-400">Estado: <span id="steamCurrentGame" class="text-steam-blue font-semibold">En línea</span></p>
-              </div>
-            </div>
-            <button onclick="refreshSteamData()" class="p-2 rounded-lg hover:bg-steam-blue/20 text-steam-blue transition border border-transparent hover:border-steam-blue/30" title="Sincronizar perfil">
-              <i class="w-4 h-4" data-lucide="refresh-cw"></i>
+        <!-- Per-Game Threads -->
+        <section class="threads-section" aria-label="Conversaciones por juego">
+          <div class="threads-header">
+            <span class="threads-label">Tus juegos</span>
+            <button class="threads-add-btn" type="button" onclick="openNewGameModal()" title="Nuevo juego" aria-label="Añadir conversación de juego">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
             </button>
           </div>
+          <div id="gameThreadsList" class="threads-list" role="list"></div>
+        </section>
 
-          <!-- Steam Web API Key Input -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-slate-300" for="steamApiKey">Steam Web API Key</label>
-              <a class="text-[10px] text-steam-blue hover:underline flex items-center gap-0.5" href="https://steamcommunity.com/dev/apikey" target="_blank">
-                Generar Key <i class="w-2.5 h-2.5" data-lucide="external-link"></i>
-              </a>
+        <!-- Pinned Comms Deck (Push-To-Talk + Anti-Spoiler + HUD) -->
+        <section id="commsDeck" class="comms-deck" aria-label="Control de voz">
+          <div class="comms-header">
+            <div class="comms-status">
+              <span class="comms-indicator" aria-hidden="true">
+                <span class="comms-led"></span>
+                <span class="comms-spinner"></span>
+              </span>
+              <span id="voiceStateTitle" class="comms-state-text">Voz en pausa</span>
             </div>
-            <div class="relative flex items-center">
-              <div class="absolute left-3 text-slate-500 pointer-events-none">
-                <i class="w-4 h-4" data-lucide="key"></i>
-              </div>
-              <input class="glass-input w-full pl-9 pr-10 py-2 rounded-lg text-xs font-mono text-slate-100 placeholder-slate-600 focus:outline-none" id="steamApiKey" placeholder="32 caracteres hex..." type="password"/>
-              <button class="absolute right-2.5 text-slate-400 hover:text-white p-1 rounded transition" onclick="togglePasswordVisibility('steamApiKey', this)" type="button">
-                <i class="w-4 h-4" data-lucide="eye"></i>
+            <kbd id="hotkeyBadge" class="keycap">F9</kbd>
+          </div>
+
+          <div id="voiceStateDetail" class="comms-detail">Activa el micrófono para hablar mientras juegas.</div>
+
+          <div class="signal-track" aria-hidden="true">
+            <div class="signal-fill"></div>
+          </div>
+
+          <button id="toggleServiceBtn" class="comms-btn" type="button" onclick="toggleAssistantService()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+            </svg>
+            <span id="serviceBtnLabel">Activar voz</span>
+          </button>
+
+          <div class="comms-divider"></div>
+
+          <div class="switch-row" role="switch" id="antiSpoilerSwitch" aria-checked="false" tabindex="0" onclick="toggleAntiSpoiler()" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleAntiSpoiler();}">
+            <span class="switch-label">Pistas sin spoilers</span>
+            <span id="antiSpoilerPill" class="toggle-pill"></span>
+          </div>
+
+          <div class="switch-row" role="switch" id="overlaySwitch" aria-checked="true" tabindex="0" onclick="toggleOverlayHud()" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleOverlayHud();}">
+            <span class="switch-label">Indicador en partida</span>
+            <span id="overlayPill" class="toggle-pill is-on"></span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ============================================================
+           RIGHT MAIN CANVAS
+           ============================================================ -->
+      <main class="canvas">
+
+        <!-- VIEW 1: CONVERSACIÓN -->
+        <section id="view-chat" class="view-panel">
+          <div class="context-strip">
+            <div class="context-info">
+              <span id="contextDot" class="context-dot"></span>
+              <span id="contextTitle" class="context-title">Sin juego activo</span>
+              <span id="contextSub" class="context-sub"></span>
+            </div>
+            <div class="context-actions">
+              <button id="journalToggleBtn" class="ghost-btn" type="button" onclick="toggleJournalDrawer()" style="display:none;" title="Abrir Diario de Partida">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                <span>Diario</span>
+                <span id="journalGoalBadge" class="goal-pill" style="display:none;">0</span>
+              </button>
+              <button id="clearChatBtn" class="ghost-btn" type="button" onclick="clearChatHistory()" style="display:none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+                <span>Limpiar</span>
               </button>
             </div>
           </div>
 
-          <!-- SteamID64 Input -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-slate-300" for="steamIdInput">SteamID64 / Community User ID</label>
-              <button class="text-[10px] text-steam-blue hover:underline flex items-center gap-1" onclick="showSteamIdHelp()" type="button">
-                <i class="w-3 h-3" data-lucide="help-circle"></i> ¿Cómo obtener mi SteamID?
-              </button>
-            </div>
-            <div class="relative flex items-center">
-              <div class="absolute left-3 text-slate-500 pointer-events-none">
-                <i class="w-4 h-4" data-lucide="user-check"></i>
+          <div id="chatScroll" class="chat-scroll">
+            <div class="chat-inner">
+              <!-- Empty state (se oculta al iniciar la conversación) -->
+              <div id="emptyState" class="empty-state">
+                <div>
+                  <h1 class="empty-heading">¿En qué partida te ayudo hoy?</h1>
+                  <p class="empty-copy">Pregúntame por voz mientras juegas o escribe aquí para revisar tu biblioteca, logros, parches o lo que ves en pantalla.</p>
+                </div>
+
+                <div class="starter-grid">
+                  <button class="starter-btn" type="button" onclick="sendQuickPrompt('¿Qué juego de mi backlog instalado me recomiendas jugar hoy?')">
+                    <span class="starter-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                      </svg>
+                    </span>
+                    <span>
+                      <span class="starter-title">Elegir qué jugar</span>
+                      <span class="starter-desc">Sugerencias de tu backlog instalado</span>
+                    </span>
+                  </button>
+
+                  <button class="starter-btn" type="button" onclick="sendQuickPrompt('¿Qué logros accesibles me faltan en el juego que estoy jugando o en mi último juego?')">
+                    <span class="starter-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                      </svg>
+                    </span>
+                    <span>
+                      <span class="starter-title">Próximos logros</span>
+                      <span class="starter-desc">Los más alcanzables que te faltan</span>
+                    </span>
+                  </button>
+
+                  <button class="starter-btn is-amber" type="button" onclick="sendQuickPrompt('Mira mi pantalla y ayúdame a avanzar desde donde estoy.')">
+                    <span class="starter-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </span>
+                    <span>
+                      <span class="starter-title">Mirar mi pantalla</span>
+                      <span class="starter-desc">Analizar el jefe, mapa o puzzle actual</span>
+                    </span>
+                  </button>
+
+                  <button class="starter-btn" type="button" onclick="sendQuickPrompt('¿Qué trajo la última actualización o parche de mi juego actual?')">
+                    <span class="starter-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                      </svg>
+                    </span>
+                    <span>
+                      <span class="starter-title">Último parche</span>
+                      <span class="starter-desc">Resumen de notas recientes en Steam</span>
+                    </span>
+                  </button>
+                </div>
               </div>
-              <input class="glass-input w-full pl-9 pr-3 py-2 rounded-lg text-xs font-mono text-slate-100 placeholder-slate-600 focus:outline-none" id="steamIdInput" placeholder="76561198..." type="text"/>
+
+              <!-- Live messages container -->
+              <div id="chatMessages" style="display:flex; flex-direction:column; gap:20px;"></div>
             </div>
           </div>
+
+          <div class="composer-wrap">
+            <form class="composer-box" onsubmit="handleChatSubmit(event)">
+              <textarea id="chatInput" class="composer-input" rows="1" placeholder="Escribe una pregunta sobre Steam o tu partida actual..."></textarea>
+              <button id="sendChatBtn" class="send-btn" type="submit">Enviar</button>
+            </form>
+          </div>
+
+          <!-- Slide-Over Journal Drawer (Diario de Partida) -->
+          <aside id="journalDrawer" class="journal-drawer" aria-label="Diario de Partida">
+            <div class="journal-head">
+              <div class="journal-head-meta">
+                <h2 id="journalDrawerTitle" class="journal-title">Diario de partida</h2>
+                <div id="journalSteamStats" class="journal-stats">Sin datos de Steam aún</div>
+              </div>
+              <button class="icon-btn" type="button" onclick="closeJournalDrawer()" aria-label="Cerrar diario">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="journal-toolbar">
+              <button id="syncSteamBtn" class="journal-tool-btn" type="button" onclick="syncGameSteam()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+                </svg>
+                <span>Sincronizar Steam</span>
+              </button>
+              <button id="compactJournalBtn" class="journal-tool-btn" type="button" onclick="compactGameJournal()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/>
+                  <line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+                <span>Resumir chat</span>
+              </button>
+            </div>
+
+            <div class="journal-body">
+              <div class="j-field">
+                <label class="j-label" for="journalProgress">Progreso actual</label>
+                <input id="journalProgress" class="j-input" type="text" placeholder="Ej. Acto 2, Ciudad de Lágrimas, Nivel 45"/>
+              </div>
+
+              <div class="j-field">
+                <label class="j-label" for="journalBuild">Build / estilo</label>
+                <input id="journalBuild" class="j-input" type="text" placeholder="Ej. Destreza + Sangrado, sigilo"/>
+              </div>
+
+              <div class="j-field">
+                <label class="j-label" for="journalSummary">Resumen</label>
+                <textarea id="journalSummary" class="j-textarea" rows="3" placeholder="Estado general de tu partida y decisiones importantes..."></textarea>
+              </div>
+
+              <div class="j-field">
+                <div class="j-label">
+                  <span>Objetivos pendientes</span>
+                  <span id="journalGoalsCount" style="font-weight:500; color:var(--text-muted);">0</span>
+                </div>
+                <div id="journalGoalsList" class="j-list"></div>
+                <div class="j-add-row">
+                  <input id="newGoalInput" class="j-input" type="text" placeholder="Añadir objetivo..." onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftGoal();}"/>
+                  <button class="j-add-btn" type="button" onclick="addDraftGoal()" title="Añadir objetivo" aria-label="Añadir objetivo">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="j-field">
+                <div class="j-label">
+                  <span>Completados</span>
+                  <span id="journalCompletedCount" style="font-weight:500; color:var(--text-muted);">0</span>
+                </div>
+                <div id="journalCompletedList" class="j-list"></div>
+              </div>
+
+              <div class="j-field">
+                <div class="j-label"><span>Notas</span></div>
+                <div id="journalNotesList" class="j-list"></div>
+                <div class="j-add-row">
+                  <input id="newNoteInput" class="j-input" type="text" placeholder="Añadir nota rápida..." onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftNote();}"/>
+                  <button class="j-add-btn" type="button" onclick="addDraftNote()" title="Añadir nota" aria-label="Añadir nota">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="journal-footer">
+              <span class="journal-hint">Editar aquí cuesta 0 tokens</span>
+              <button class="btn-primary" type="button" onclick="saveJournalEdits()">Guardar diario</button>
+            </div>
+          </aside>
+        </section>
+
+        <!-- VIEW 2: CONFIGURACIÓN -->
+        <section id="view-config" class="view-panel is-hidden">
+          <div class="settings-scroll">
+            <div class="settings-inner">
+              <h1 class="settings-title">Configuración</h1>
+
+              <!-- Grupo 1: Inteligencia artificial -->
+              <div class="settings-group">
+                <h2 class="group-heading">Inteligencia artificial</h2>
+                <p class="group-desc">Elige el proveedor principal para respuestas, guías y análisis de pantalla.</p>
+
+                <div class="segmented" role="tablist" aria-label="Proveedor de IA">
+                  <button id="tab-openai" class="seg-btn" type="button" onclick="selectProvider('openai')">OpenAI</button>
+                  <button id="tab-groq" class="seg-btn" type="button" onclick="selectProvider('groq')">Groq</button>
+                  <button id="tab-gemini" class="seg-btn" type="button" onclick="selectProvider('gemini')">Gemini</button>
+                  <button id="tab-anthropic" class="seg-btn" type="button" onclick="selectProvider('anthropic')">Claude</button>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label class="field-label" for="aiApiKey">Clave de API <span id="providerBadgeLabel">(OpenAI)</span></label>
+                    <a id="providerKeyLink" class="field-link" href="https://platform.openai.com/api-keys" target="_blank">Obtener clave</a>
+                  </div>
+                  <div class="input-wrap">
+                    <input id="aiApiKey" class="text-input is-secret" type="password" placeholder="Pega tu clave secreta..." oninput="onKeyInputChange()"/>
+                    <button class="eye-btn" type="button" onclick="togglePasswordVisibility('aiApiKey', this)" aria-label="Mostrar u ocultar clave">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="aiModelSelect">Modelo</label>
+                  <select id="aiModelSelect" class="select-input" onchange="onModelSelectChange()"></select>
+                </div>
+              </div>
+
+              <!-- Grupo 2: Voz y atajo -->
+              <div class="settings-group">
+                <h2 class="group-heading">Voz y atajo</h2>
+                <p class="group-desc">Mantén presionada la tecla elegida dentro del juego para hablar; vuelve a tocarla o pulsa Escape para interrumpir.</p>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="voiceSttSelect">Motor de transcripción</label>
+                    <select id="voiceSttSelect" class="select-input">
+                      <option value="auto">Automático (Groq y respaldo local)</option>
+                      <option value="groq">Groq Whisper (más rápido)</option>
+                      <option value="faster_whisper">Faster-Whisper local</option>
+                      <option value="whisper">OpenAI Whisper local</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="voiceHotkeySelect">Tecla para hablar</label>
+                    <select id="voiceHotkeySelect" class="select-input">
+                      <option value="f9">F9</option>
+                      <option value="f8">F8</option>
+                      <option value="f10">F10</option>
+                      <option value="f7">F7</option>
+                      <option value="scroll_lock">Scroll Lock</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field-label" for="voiceTtsRateSelect">Velocidad de voz</label>
+                    <select id="voiceTtsRateSelect" class="select-input">
+                      <option value="+0%">Normal (+0%)</option>
+                      <option value="+10%">Un poco más ágil (+10%)</option>
+                      <option value="+15%">Ágil (+15% · recomendada)</option>
+                      <option value="+25%">Rápida (+25%)</option>
+                      <option value="+35%">Muy rápida (+35%)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="overlayPositionSelect">Posición del indicador flotante</label>
+                    <select id="overlayPositionSelect" class="select-input">
+                      <option value="top-right">Arriba a la derecha</option>
+                      <option value="top-left">Arriba a la izquierda</option>
+                      <option value="bottom-right">Abajo a la derecha</option>
+                      <option value="bottom-left">Abajo a la izquierda</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-row" style="align-items:center;">
+                  <div class="switch-row" role="switch" id="closeToTraySwitch" aria-checked="true" tabindex="0" onclick="toggleCloseToTray()" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleCloseToTray();}" style="padding:8px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border);">
+                    <span class="switch-label" style="color:var(--text-primary);">Seguir en segundo plano al cerrar</span>
+                    <span id="closeToTrayPill" class="toggle-pill is-on"></span>
+                  </div>
+
+                  <div class="field">
+                    <button id="previewOverlayBtn" class="btn-secondary" type="button" onclick="previewOverlayHud()" style="height:38px;">Probar indicador</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Grupo 3: Cuenta de Steam -->
+              <div class="settings-group">
+                <h2 class="group-heading">Cuenta de Steam</h2>
+                <p class="group-desc">Se guarda únicamente en tu archivo local <code>.env</code> para consultar tu perfil, biblioteca y logros.</p>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label class="field-label" for="steamApiKey">Clave de Steam Web API</label>
+                    <a class="field-link" href="https://steamcommunity.com/dev/apikey" target="_blank">Generar clave</a>
+                  </div>
+                  <div class="input-wrap">
+                    <input id="steamApiKey" class="text-input is-secret" type="password" placeholder="32 caracteres hexadecimales"/>
+                    <button class="eye-btn" type="button" onclick="togglePasswordVisibility('steamApiKey', this)" aria-label="Mostrar u ocultar clave de Steam">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-row ratio-2-1">
+                  <div class="field">
+                    <div class="field-header">
+                      <label class="field-label" for="steamIdInput">SteamID64</label>
+                      <button class="field-link" type="button" onclick="showSteamIdHelp()">¿Dónde encontrarlo?</button>
+                    </div>
+                    <input id="steamIdInput" class="text-input is-mono" type="text" placeholder="76561198..."/>
+                  </div>
+
+                  <div class="field">
+                    <label class="field-label" for="steamCountryCode">Región de tienda</label>
+                    <input id="steamCountryCode" class="text-input is-mono" type="text" maxlength="2" placeholder="AR" style="text-transform:uppercase;"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky footer -->
+          <div class="settings-footer">
+            <div class="conn-status">
+              <span id="connTestIcon" class="conn-dot"></span>
+              <span id="connTestLabel">Sin verificar todavía</span>
+            </div>
+            <div class="footer-actions">
+              <button id="testConnBtn" class="btn-secondary" type="button" onclick="testAllConnections()">Probar conexiones</button>
+              <button id="saveConfigBtn" class="btn-primary" type="button" onclick="saveConfiguration()">Guardar cambios</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toastNotification" class="toast" role="status" aria-live="polite">
+      <div id="toastTitle" class="toast-title">Aviso</div>
+      <div id="toastMessage" class="toast-msg"></div>
+    </div>
+
+    <!-- Modal: Cómo encontrar SteamID64 -->
+    <div id="steamIdModal" class="modal-backdrop is-hidden" onclick="if(event.target===this)closeSteamIdHelp()">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="steamModalHeading">
+        <div class="modal-head">
+          <h3 id="steamModalHeading">Cómo encontrar tu SteamID64</h3>
+          <button class="icon-btn" type="button" onclick="closeSteamIdHelp()" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/>
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/>
+            </svg>
+          </button>
         </div>
-
-        <div class="pt-2 border-t border-obsidian-border/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1">
-            <i class="w-3.5 h-3.5 text-steam-blue" data-lucide="database"></i> Detección en Tiempo Real:
-          </span>
-          <span class="text-slate-300 font-mono text-[10px]">Activo en segundo plano</span>
+        <ol class="modal-steps">
+          <li>Abre Steam y haz clic en tu nombre de usuario arriba a la derecha.</li>
+          <li>Entra en <strong>Detalles de la cuenta</strong>.</li>
+          <li>Copia el número de 17 dígitos debajo de tu nombre (por ejemplo, <code>76561198...</code>).</li>
+        </ol>
+        <div class="modal-actions">
+          <button class="btn-primary" type="button" onclick="closeSteamIdHelp()">Entendido</button>
         </div>
-      </section>
-    </main>
-
-    <!-- Bottom Actions Footer Bar -->
-    <footer class="h-16 bg-obsidian-surface/95 border-t border-obsidian-border px-6 flex items-center justify-between z-30 shrink-0">
-      <div class="flex items-center gap-4 text-xs">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" id="connTestIcon"></span>
-          <span class="text-slate-300 font-medium" id="connTestLabel">Servicios Operativos</span>
-        </div>
-        <span class="text-slate-700">|</span>
-        <span class="text-slate-400 text-[11px] font-mono">Archivo sincronizado: <span class="text-slate-200">.env</span></span>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-200 border border-steam-blue/40 hover:border-steam-blue bg-obsidian-card hover:bg-steam-blue/10 transition-all active:scale-[0.98]" id="testConnBtn" onclick="testAllConnections()">
-          <i class="w-3.5 h-3.5 text-steam-blue" data-lucide="activity"></i>
-          <span>Probar Conexiones</span>
-        </button>
-
-        <button class="flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-steam-blue via-sky-500 to-electricViolet hover:opacity-95 shadow-glow-steam border border-sky-300/40 transition-all active:scale-[0.98]" id="saveConfigBtn" onclick="saveConfiguration()">
-          <i class="w-4 h-4" data-lucide="save"></i>
-          <span>Guardar Configuración</span>
-        </button>
-      </div>
-    </footer>
-
-    <!-- Floating Interactive Toast Notification -->
-    <div class="absolute bottom-20 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-obsidian-card/95 border border-emerald-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 z-50" id="toastNotification">
-      <div class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
-        <i class="w-3.5 h-3.5 text-emerald-400" data-lucide="check"></i>
-      </div>
-      <div class="flex flex-col">
-        <span class="text-xs font-bold text-white" id="toastTitle">Configuración guardada</span>
-        <span class="text-[11px] text-slate-300" id="toastMessage">Variables sincronizadas en .env correctamente.</span>
       </div>
     </div>
 
-    <!-- Modal Tooltip for SteamID Help -->
-    <div class="hidden absolute inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-6" id="steamIdModal">
-      <div class="bg-obsidian-surface border border-obsidian-borderLight w-[460px] rounded-xl p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-obsidian-border pb-2">
-          <div class="flex items-center gap-2">
-            <i class="w-4 h-4 text-steam-blue" data-lucide="info"></i>
-            <h3 class="text-sm font-bold text-white">¿Cómo encontrar tu SteamID64?</h3>
-          </div>
-          <button class="text-slate-400 hover:text-white" onclick="closeSteamIdHelp()">
-            <i class="w-4 h-4" data-lucide="x"></i>
+    <!-- Modal: Crear o abrir conversación de un juego -->
+    <div id="newGameModal" class="modal-backdrop is-hidden" onclick="if(event.target===this) closeNewGameModal()">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="newGameModalTitle">
+        <div class="modal-head">
+          <h3 id="newGameModalTitle">Nueva conversación de juego</h3>
+          <button class="icon-btn" type="button" onclick="closeNewGameModal()" aria-label="Cerrar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
           </button>
         </div>
-        <div class="text-xs text-slate-300 space-y-2">
-          <p>1. Abre tu cliente de <strong>Steam</strong> y haz clic en tu nombre de perfil arriba a la derecha.</p>
-          <p>2. Selecciona <strong>"Detalles de la cuenta"</strong>.</p>
-          <p>3. Justo debajo de tu nombre de cuenta verás tu <span class="text-steam-blue font-mono font-bold">Steam ID: 76561198...</span> de 17 dígitos.</p>
-          <p class="text-slate-400 text-[11px]">Copia ese número completo y pégalo en el campo correspondente.</p>
+        <div class="j-field">
+          <label class="j-label" for="newGameNameInput">Nombre del juego</label>
+          <input id="newGameNameInput" class="j-input" type="text" placeholder="Ej. Hollow Knight, Elden Ring..." oninput="renderInstalledGamesPicker()" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCreateGameThread();}"/>
         </div>
-        <div class="flex justify-end pt-2">
-          <button class="px-4 py-1.5 rounded-lg bg-steam-blue text-obsidian-base font-bold text-xs hover:bg-sky-400 transition" onclick="closeSteamIdHelp()">
-            Entendido
-          </button>
+        <div id="installedGamesSection" class="j-field" style="display:none;">
+          <span class="j-label">Instalados en tu PC</span>
+          <div id="installedGamesPicker" class="installed-picker"></div>
+        </div>
+        <div class="modal-actions" style="gap:8px;">
+          <button class="btn-secondary" type="button" onclick="closeNewGameModal()">Cancelar</button>
+          <button class="btn-primary" type="button" onclick="confirmCreateGameThread()">Abrir hilo</button>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- Interactive Logic Bridge -->
   <script>
-    lucide.createIcons();
-
-    // Store state
     let currentProvider = 'openai';
     let isServiceActive = false;
-    let apiKeys = {
-      openai: '',
-      groq: '',
-      gemini: '',
-      anthropic: ''
+    let antiSpoilerEnabled = false;
+    let overlayEnabled = true;
+    let closeToTrayEnabled = true;
+    let installedGamesCount = 0;
+    let currentProfile = null;
+    let activeGameKey = 'general';
+    let runningGameKey = null;
+    let gameThreads = [];
+    let installedGames = [];
+    let currentJournal = null;
+    let journalDraft = { active_goals: [], completed: [], notes: [] };
+    let journalDrawerOpen = false;
+    let apiKeys = { openai: '', groq: '', gemini: '', anthropic: '' };
+    let selectedModels = {
+      openai: 'gpt-4o-mini',
+      groq: 'llama-3.3-70b-versatile',
+      gemini: 'gemini-2.0-flash',
+      anthropic: 'claude-3-5-sonnet-latest'
     };
 
     const providerLinks = {
@@ -457,26 +2362,58 @@
       anthropic: 'https://console.anthropic.com/settings/keys'
     };
 
+    const providerNames = {
+      openai: 'OpenAI',
+      groq: 'Groq',
+      gemini: 'Gemini',
+      anthropic: 'Claude'
+    };
+
     const modelOptions = {
       openai: [
-        { val: 'gpt-4o-mini', label: 'gpt-4o-mini (Ultra rápido, recomendado para partidas)' },
-        { val: 'gpt-4o', label: 'gpt-4o (Máxima precisión táctica y visión)' }
+        { val: 'gpt-4o-mini', label: 'gpt-4o-mini — rápido para partidas' },
+        { val: 'gpt-4o', label: 'gpt-4o — mayor precisión y visión' }
       ],
       groq: [
-        { val: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Velocidad extrema en tiempo real)' },
-        { val: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B Instant (Ultra baja latencia)' }
+        { val: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B — velocidad alta' },
+        { val: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B — latencia mínima' }
       ],
       gemini: [
-        { val: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Respuesta instantánea)' },
-        { val: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Ventana de contexto extendida)' }
+        { val: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash — rápido con visión' },
+        { val: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash — razonamiento rápido' },
+        { val: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro — análisis profundo' }
       ],
       anthropic: [
-        { val: 'claude-3-5-sonnet', label: 'Claude 3.5 Sonnet (Estrategias complejas)' },
-        { val: 'claude-3-haiku', label: 'Claude 3 Haiku (Respuestas rápidas)' }
+        { val: 'claude-3-5-sonnet-latest', label: 'Claude 3.5 Sonnet — estrategias y guías' },
+        { val: 'claude-3-5-haiku-latest', label: 'Claude 3.5 Haiku — respuestas ágiles' }
       ]
     };
 
-    // Initialize application data from Python bridge
+    const EYE_OPEN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    /* Auto-resize del composer + Enter para enviar */
+    const chatInputEl = document.getElementById('chatInput');
+    chatInputEl.addEventListener('input', () => {
+      chatInputEl.style.height = 'auto';
+      chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 120) + 'px';
+    });
+    chatInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSubmit(e);
+      }
+    });
+
+    function switchView(view) {
+      const isChat = view === 'chat';
+      document.getElementById('view-chat').classList.toggle('is-hidden', !isChat);
+      document.getElementById('view-config').classList.toggle('is-hidden', isChat);
+      document.getElementById('nav-chat').classList.toggle('is-active', isChat);
+      document.getElementById('nav-config').classList.toggle('is-active', !isChat);
+      if (isChat) chatInputEl.focus();
+    }
+
     async function initApp() {
       if (window.pywebview && window.pywebview.api) {
         try {
@@ -485,258 +2422,1090 @@
           apiKeys.groq = config.groq_api_key || '';
           apiKeys.gemini = config.google_api_key || '';
           apiKeys.anthropic = config.anthropic_api_key || '';
-
-          document.getElementById('steamApiKey').value = config.steam_api_key || '';
-          document.getElementById('steamIdInput').value = config.steam_user_id || '';
-
-          if (config.llm_provider && ['openai', 'groq', 'gemini', 'anthropic'].includes(config.llm_provider)) {
-            selectProvider(config.llm_provider);
-          } else {
-            selectProvider('openai');
+          if (config.models) {
+            selectedModels = { ...selectedModels, ...config.models };
           }
 
+          installedGamesCount = Number(config.installed_games_count || 0);
+          document.getElementById('steamApiKey').value = config.steam_api_key || '';
+          document.getElementById('steamIdInput').value = config.steam_user_id || '';
+          document.getElementById('steamCountryCode').value = (config.steam_country_code || 'AR').toUpperCase();
+          document.getElementById('voiceSttSelect').value = config.voice_stt_provider || 'auto';
+          document.getElementById('voiceTtsRateSelect').value = config.voice_tts_rate || '+15%';
+          document.getElementById('voiceHotkeySelect').value = config.voice_hotkey || 'f9';
+          document.getElementById('hotkeyBadge').textContent = (config.voice_hotkey || 'f9').toUpperCase();
+          document.getElementById('overlayPositionSelect').value = config.overlay_position || 'top-right';
+
+          updateAntiSpoilerUI(Boolean(config.anti_spoiler_mode));
+          updateOverlayUI(config.overlay_enabled !== false);
+          updateCloseToTrayUI(config.close_to_tray !== false);
+          selectProvider(['openai', 'groq', 'gemini', 'anthropic'].includes(config.llm_provider) ? config.llm_provider : 'openai');
           updateSteamProfileUI(config.steam_profile);
-          updateServiceStatusUI(Boolean(config.is_running));
+          updateServiceStatusUI(Boolean(config.is_running), config.voice_state, config.voice_detail);
+
+          await loadGameThreads();
+
+          if (!config.steam_api_key && !Object.values(apiKeys).some(Boolean)) {
+            switchView('config');
+          }
         } catch (e) {
-          console.error("Error al cargar config inicial:", e);
+          console.error('Error al cargar configuración inicial:', e);
         }
       }
     }
 
     window.addEventListener('pywebviewready', initApp);
     window.addEventListener('DOMContentLoaded', () => {
-      // Fallback si no está pywebview (vista previa en navegador)
       if (!window.pywebview) {
         selectProvider('openai');
+        updateSteamProfileUI(null);
+        gameThreads = [
+          { game_key: 'general', display_name: 'General · Steam', active_goals: [], completed: [], notes: [], playtime_minutes: 0 }
+        ];
+        renderGameThreads();
+        renderContextStrip();
       }
     });
 
     function selectProvider(providerKey) {
       currentProvider = providerKey;
-      
-      document.querySelectorAll('.provider-tab').forEach(tab => {
-        tab.className = "provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-transparent hover:border-obsidian-borderLight text-slate-400 hover:text-slate-200 transition-all text-center";
-      });
+      document.querySelectorAll('.seg-btn').forEach(btn => btn.classList.remove('is-active'));
+      const active = document.getElementById(`tab-${providerKey}`);
+      if (active) active.classList.add('is-active');
 
-      const activeTab = document.getElementById(`tab-${providerKey}`);
-      if (activeTab) {
-        activeTab.className = "provider-tab flex flex-col items-center justify-center py-2 px-1 rounded-lg border border-electricViolet/50 bg-electricViolet/15 text-white transition-all text-center";
-      }
-
-      const badge = document.getElementById('providerBadgeLabel');
-      const providerNames = { openai: 'OpenAI', groq: 'Groq', gemini: 'Google Gemini', anthropic: 'Anthropic' };
-      badge.textContent = `(${providerNames[providerKey]})`;
-
-      const link = document.getElementById('providerKeyLink');
-      link.href = providerLinks[providerKey] || '#';
-
-      // Load key for this provider
+      document.getElementById('providerBadgeLabel').textContent = `(${providerNames[providerKey] || providerKey})`;
+      document.getElementById('providerKeyLink').href = providerLinks[providerKey] || '#';
       document.getElementById('aiApiKey').value = apiKeys[providerKey] || '';
 
-      // Update models
       const select = document.getElementById('aiModelSelect');
       select.innerHTML = '';
-      (modelOptions[providerKey] || []).forEach(opt => {
+      const opts = modelOptions[providerKey] || [];
+      opts.forEach(opt => {
         const el = document.createElement('option');
         el.value = opt.val;
         el.textContent = opt.label;
-        el.className = "bg-obsidian-surface text-white";
         select.appendChild(el);
       });
-      lucide.createIcons();
+
+      const saved = selectedModels[providerKey];
+      if (saved) {
+        if (!opts.some(o => o.val === saved)) {
+          const custom = document.createElement('option');
+          custom.value = saved;
+          custom.textContent = `${saved} (personalizado)`;
+          select.appendChild(custom);
+        }
+        select.value = saved;
+      }
     }
 
     function onKeyInputChange() {
       apiKeys[currentProvider] = document.getElementById('aiApiKey').value;
     }
 
+    function onModelSelectChange() {
+      selectedModels[currentProvider] = document.getElementById('aiModelSelect').value;
+    }
+
     function updateSteamProfileUI(profile) {
+      currentProfile = profile;
+      const nameEl = document.getElementById('steamPersonaName');
+      const subEl = document.getElementById('steamSubStatus');
+      const dotEl = document.getElementById('playerPresenceDot');
+      const avatarEl = document.getElementById('steamAvatar');
+
+      const installedLabel = installedGamesCount > 0 ? `${installedGamesCount} juegos instalados` : '';
+
       if (profile && profile.personaname) {
-        document.getElementById('steamPersonaName').textContent = profile.personaname;
-        if (profile.avatar) {
-          document.getElementById('steamAvatar').src = profile.avatar;
+        nameEl.textContent = profile.personaname;
+        if (profile.avatar) avatarEl.src = profile.avatar;
+
+        const game = profile.current_game && profile.current_game !== 'En línea' && !profile.current_game.startsWith('Ninguno')
+          ? profile.current_game
+          : '';
+
+        if (game) {
+          subEl.textContent = `Jugando a ${game}`;
+          subEl.className = 'player-sub is-playing';
+          dotEl.className = 'player-presence is-playing';
+        } else {
+          subEl.textContent = installedLabel || 'En línea en Steam';
+          subEl.className = 'player-sub';
+          dotEl.className = 'player-presence is-online';
         }
-        document.getElementById('steamCurrentGame').textContent = profile.current_game || 'En línea';
-        document.getElementById('steamStatusTag').textContent = 'CONECTADO';
-        document.getElementById('steamStatusTag').className = "text-[9px] px-1.5 py-0.2 rounded bg-neonEmerald/20 text-emerald-400 border border-neonEmerald/30 font-semibold font-mono";
       } else {
-        document.getElementById('steamPersonaName').textContent = 'No conectado';
-        document.getElementById('steamCurrentGame').textContent = 'Verifica tus credenciales';
-        document.getElementById('steamStatusTag').textContent = 'PENDIENTE';
-        document.getElementById('steamStatusTag').className = "text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold font-mono";
+        nameEl.textContent = 'Sin conectar';
+        subEl.textContent = installedLabel || 'Abre Configuración';
+        subEl.className = 'player-sub';
+        dotEl.className = 'player-presence';
+      }
+
+      renderContextStrip();
+    }
+
+    function updateAntiSpoilerUI(enabled) {
+      antiSpoilerEnabled = enabled;
+      document.getElementById('antiSpoilerPill').classList.toggle('is-on', enabled);
+      document.getElementById('antiSpoilerSwitch').setAttribute('aria-checked', String(enabled));
+    }
+
+    async function toggleAntiSpoiler() {
+      const nextVal = !antiSpoilerEnabled;
+      updateAntiSpoilerUI(nextVal);
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.set_anti_spoiler(nextVal);
+        showToast('Pistas sin spoilers', res.message || (nextVal ? 'Activado' : 'Desactivado'));
       }
     }
 
-    function updateServiceStatusUI(active) {
-      isServiceActive = active;
-      const toggleServiceBtn = document.getElementById('toggleServiceBtn');
-      const serviceBtnLabel = document.getElementById('serviceBtnLabel');
-      const statusPulseDot = document.getElementById('statusPulseDot');
-      const statusText = document.getElementById('statusText');
-      const serviceStatusBadge = document.getElementById('serviceStatusBadge');
-      const audioVisualizer = document.getElementById('audioVisualizer');
-      const heroAura = document.getElementById('heroAura');
-
-      if (isServiceActive) {
-        toggleServiceBtn.className = "flex items-center gap-3 px-5 py-2.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-300 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-glow-emerald border border-emerald-400/40 active:scale-[0.98]";
-        serviceBtnLabel.textContent = "ASISTENTE ACTIVO";
-
-        serviceStatusBadge.className = "flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-neonEmerald/40 bg-neonEmerald/10 shadow-[0_0_14px_rgba(16,185,129,0.2)] transition-all duration-300";
-        statusPulseDot.className = "w-2.5 h-2.5 rounded-full bg-neonEmerald animate-pulse shadow-[0_0_10px_#10b981]";
-        statusText.innerHTML = `<span>EN SEGUNDO PLANO</span><span class="text-[10px] text-emerald-400/80 font-sans font-normal">(Presiona <span class="text-white font-mono bg-emerald-950/80 px-1 py-0.2 rounded border border-emerald-600/40 font-bold">F9</span> en tu juego para hablar)</span>`;
-        statusText.className = "text-xs font-semibold text-emerald-300 flex items-center gap-1.5 font-mono";
-
-        audioVisualizer.className = "flex items-center gap-1.5 h-6 opacity-100";
-        heroAura.className = "absolute -right-20 -top-20 w-60 h-60 bg-gradient-to-br from-neonEmerald/20 via-electricViolet/15 to-transparent blur-3xl pointer-events-none transition-all duration-700";
-      } else {
-        toggleServiceBtn.className = "flex items-center gap-3 px-5 py-2.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-300 bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] border border-rose-400/40 active:scale-[0.98]";
-        serviceBtnLabel.textContent = "ACTIVAR ASISTENTE";
-
-        serviceStatusBadge.className = "flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 shadow-[0_0_14px_rgba(239,68,68,0.2)] transition-all duration-300";
-        statusPulseDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_#ef4444]";
-        statusText.innerHTML = `<span>● DETENIDO</span><span class="text-[10px] text-rose-300/80 font-sans font-normal">(El servicio de voz está pausado)</span>`;
-        statusText.className = "text-xs font-semibold text-rose-300 flex items-center gap-1.5 font-mono";
-
-        audioVisualizer.className = "flex items-center gap-1.5 h-6 opacity-30";
-        heroAura.className = "absolute -right-20 -top-20 w-60 h-60 bg-gradient-to-br from-rose-500/10 to-transparent blur-3xl pointer-events-none transition-all duration-700";
+    function updateCloseToTrayUI(enabled) {
+      closeToTrayEnabled = Boolean(enabled);
+      const pill = document.getElementById('closeToTrayPill');
+      const sw = document.getElementById('closeToTraySwitch');
+      const closeBtn = document.getElementById('winCloseBtn');
+      if (pill) pill.classList.toggle('is-on', closeToTrayEnabled);
+      if (sw) sw.setAttribute('aria-checked', String(closeToTrayEnabled));
+      if (closeBtn) {
+        const label = closeToTrayEnabled ? 'Ocultar en la bandeja del sistema' : 'Cerrar aplicación';
+        closeBtn.title = label;
+        closeBtn.setAttribute('aria-label', label);
       }
-      lucide.createIcons();
+    }
+
+    function toggleCloseToTray() {
+      updateCloseToTrayUI(!closeToTrayEnabled);
+    }
+
+    function updateOverlayUI(enabled) {
+      overlayEnabled = Boolean(enabled);
+      const pill = document.getElementById('overlayPill');
+      const sw = document.getElementById('overlaySwitch');
+      if (pill) pill.classList.toggle('is-on', overlayEnabled);
+      if (sw) sw.setAttribute('aria-checked', String(overlayEnabled));
+    }
+
+    async function toggleOverlayHud() {
+      const nextVal = !overlayEnabled;
+      updateOverlayUI(nextVal);
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.set_overlay_enabled(nextVal);
+        showToast('Indicador en partida', res.message || (nextVal ? 'Activado' : 'Oculto'));
+      }
+    }
+
+    async function previewOverlayHud() {
+      const pos = document.getElementById('overlayPositionSelect').value || 'top-right';
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.preview_overlay(pos);
+        showToast(
+          res.success ? 'Vista previa en pantalla' : 'Indicador no disponible',
+          res.message || '',
+          res.success ? 'info' : 'warn'
+        );
+      } else {
+        showToast('Vista previa', 'Ejecuta la aplicación de escritorio en Windows para ver el indicador flotante.');
+      }
+    }
+
+    function updateServiceStatusUI(active, state = '', detail = '') {
+      isServiceActive = active;
+      const deck = document.getElementById('commsDeck');
+      const title = document.getElementById('voiceStateTitle');
+      const sub = document.getElementById('voiceStateDetail');
+      const btnLabel = document.getElementById('serviceBtnLabel');
+      const hotkey = document.getElementById('hotkeyBadge').textContent || 'F9';
+
+      const labels = {
+        IDLE: 'Voz activa',
+        RECORDING: 'Escuchando…',
+        TRANSCRIBING: 'Procesando…',
+        THINKING: 'Pensando…',
+        SPEAKING: 'Hablando…',
+        ERROR: 'Error de voz',
+        STOPPED: 'Voz en pausa'
+      };
+
+      const normState = String(state || '').toUpperCase();
+      const isRecording = active && normState === 'RECORDING';
+      const isThinking = active && (normState === 'TRANSCRIBING' || normState === 'THINKING');
+      const isSpeaking = active && normState === 'SPEAKING';
+      const isBusy = isRecording || isThinking || isSpeaking;
+
+      deck.classList.toggle('is-live', active);
+      deck.classList.toggle('is-busy', isBusy);
+      deck.classList.toggle('is-recording', isRecording);
+      deck.classList.toggle('is-thinking', isThinking);
+      deck.classList.toggle('is-speaking', isSpeaking);
+      deck.classList.toggle('is-error', normState === 'ERROR');
+      if (!isRecording) {
+        deck.style.setProperty('--mic-level', '0');
+      }
+
+      if (active) {
+        title.textContent = labels[normState] || 'Voz activa';
+        sub.textContent = detail || `Mantén ${hotkey} para hablar.`;
+        btnLabel.textContent = 'Detener voz';
+      } else {
+        title.textContent = normState === 'ERROR' ? 'Error de voz' : 'Voz en pausa';
+        sub.textContent = detail || `Activa el micrófono y mantén ${hotkey} en partida.`;
+        btnLabel.textContent = 'Activar voz';
+      }
+    }
+
+    window.onVoiceStatusUpdate = function(payload) {
+      updateServiceStatusUI(Boolean(payload.running), payload.state, payload.detail);
+    };
+
+    window.onVoiceAudioLevel = function(payload) {
+      const deck = document.getElementById('commsDeck');
+      if (deck && payload && typeof payload.level === 'number') {
+        const lvl = Math.max(0, Math.min(1, payload.level));
+        deck.style.setProperty('--mic-level', lvl.toFixed(3));
+      }
+    };
+
+    window.onChatMessageReceived = function(payload) {
+      if (!payload) return;
+      if (!payload.game_key || payload.game_key === activeGameKey) {
+        appendChatEntry(payload.role, payload.text, payload.source === 'voice');
+      }
+    };
+
+    window.onGameThreadSwitched = function(payload) {
+      if (!payload || !payload.game_key) return;
+      activeGameKey = payload.game_key;
+      if ('running_game_key' in payload) {
+        runningGameKey = payload.running_game_key || null;
+      }
+      if (Array.isArray(payload.threads)) {
+        gameThreads = payload.threads;
+      }
+      currentJournal = payload.journal || null;
+      renderGameThreads();
+      renderMessages(payload.messages || []);
+      renderContextStrip();
+      if (activeGameKey === 'general') {
+        closeJournalDrawer();
+      } else if (currentJournal) {
+        populateJournalDrawer(currentJournal);
+      }
+    };
+
+    window.onGameJournalUpdated = function(payload) {
+      if (!payload) return;
+      if (Array.isArray(payload.threads)) {
+        gameThreads = payload.threads;
+        renderGameThreads();
+      }
+      if (payload.game_key === activeGameKey && payload.journal) {
+        currentJournal = payload.journal;
+        renderContextStrip();
+        populateJournalDrawer(currentJournal);
+      }
+    };
+
+    /* ============================================================
+       PER-GAME THREADS & DIARIO DE PARTIDA
+       ============================================================ */
+    async function loadGameThreads() {
+      if (!window.pywebview || !window.pywebview.api) return;
+      try {
+        const res = await window.pywebview.api.list_game_threads();
+        gameThreads = Array.isArray(res.threads) ? res.threads : [];
+        installedGames = Array.isArray(res.installed_games) ? res.installed_games : [];
+        activeGameKey = res.active_game_key || 'general';
+        runningGameKey = res.running_game_key || null;
+        await selectGameThread(activeGameKey, false);
+      } catch (e) {
+        console.error('Error cargando hilos de juegos:', e);
+      }
+    }
+
+    async function selectGameThread(gameKey, switchToChat = true) {
+      if (switchToChat) switchView('chat');
+      activeGameKey = gameKey || 'general';
+
+      if (window.pywebview && window.pywebview.api) {
+        try {
+          const res = await window.pywebview.api.select_game_thread(activeGameKey);
+          activeGameKey = res.game_key || 'general';
+          currentJournal = res.journal || null;
+          if (Array.isArray(res.threads)) gameThreads = res.threads;
+          renderGameThreads();
+          renderMessages(res.messages || []);
+          renderContextStrip();
+          if (activeGameKey === 'general') {
+            closeJournalDrawer();
+          } else if (currentJournal) {
+            populateJournalDrawer(currentJournal);
+          }
+        } catch (e) {
+          console.error('Error al seleccionar hilo:', e);
+        }
+      } else {
+        currentJournal = gameThreads.find(t => t.game_key === activeGameKey) || null;
+        renderGameThreads();
+        renderContextStrip();
+      }
+    }
+
+    function renderGameThreads() {
+      const container = document.getElementById('gameThreadsList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const list = gameThreads.length
+        ? gameThreads
+        : [{ game_key: 'general', display_name: 'General · Steam', active_goals: [] }];
+
+      list.forEach(item => {
+        const isActive = item.game_key === activeGameKey;
+        const isRunning = Boolean(runningGameKey && item.game_key === runningGameKey);
+        const isGeneral = item.game_key === 'general';
+        const goalsCount = Array.isArray(item.active_goals) ? item.active_goals.length : 0;
+
+        const row = document.createElement('div');
+        row.className = `thread-item${isActive ? ' is-active' : ''}${isRunning ? ' is-running' : ''}`;
+        row.setAttribute('role', 'listitem');
+        row.tabIndex = 0;
+        row.title = item.display_name || item.game_key;
+        row.onclick = () => selectGameThread(item.game_key, true);
+        row.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectGameThread(item.game_key, true);
+          }
+        };
+
+        const dot = document.createElement('span');
+        dot.className = 'thread-dot';
+        row.appendChild(dot);
+
+        const name = document.createElement('span');
+        name.className = 'thread-name';
+        name.textContent = item.display_name || item.game_key;
+        row.appendChild(name);
+
+        if (!isGeneral && goalsCount > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'thread-badge has-del';
+          badge.textContent = String(goalsCount);
+          badge.title = `${goalsCount} objetivo${goalsCount === 1 ? '' : 's'} pendiente${goalsCount === 1 ? '' : 's'}`;
+          row.appendChild(badge);
+        }
+
+        if (!isGeneral) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'thread-del';
+          delBtn.title = 'Eliminar hilo del juego';
+          delBtn.setAttribute('aria-label', `Eliminar ${item.display_name}`);
+          delBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteGameThread(item.game_key, item.display_name);
+          };
+          row.appendChild(delBtn);
+        }
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderContextStrip() {
+      const ctxDot = document.getElementById('contextDot');
+      const ctxTitle = document.getElementById('contextTitle');
+      const ctxSub = document.getElementById('contextSub');
+      const journalBtn = document.getElementById('journalToggleBtn');
+      const goalBadge = document.getElementById('journalGoalBadge');
+      const chatInput = document.getElementById('chatInput');
+
+      if (!ctxDot || !ctxTitle || !ctxSub) return;
+
+      const isGameThread = activeGameKey && activeGameKey !== 'general';
+      const installedLabel = installedGamesCount > 0 ? `${installedGamesCount} juegos instalados` : '';
+
+      if (isGameThread && currentJournal) {
+        const isRunning = Boolean(runningGameKey && runningGameKey === activeGameKey);
+        ctxDot.className = isRunning ? 'context-dot is-playing' : 'context-dot is-online';
+        ctxTitle.textContent = currentJournal.display_name || activeGameKey;
+
+        const parts = [];
+        if (isRunning) parts.push('En partida');
+        const mins = Number(currentJournal.playtime_minutes || 0);
+        if (mins > 0) parts.push(`${(mins / 60).toFixed(1)} h`);
+        const goalsCount = Array.isArray(currentJournal.active_goals) ? currentJournal.active_goals.length : 0;
+        if (goalsCount > 0) {
+          parts.push(`${goalsCount} objetivo${goalsCount === 1 ? '' : 's'}`);
+        } else if (currentJournal.progress) {
+          parts.push(currentJournal.progress);
+        }
+        ctxSub.textContent = parts.join(' · ') || 'Diario de partida';
+
+        if (journalBtn) {
+          journalBtn.style.display = 'inline-flex';
+          journalBtn.classList.toggle('is-active', journalDrawerOpen);
+        }
+        if (goalBadge) {
+          goalBadge.style.display = goalsCount > 0 ? 'inline-block' : 'none';
+          goalBadge.textContent = String(goalsCount);
+        }
+        if (chatInput) {
+          chatInput.placeholder = `Pregunta sobre ${currentJournal.display_name}...`;
+        }
+        return;
+      }
+
+      if (journalBtn) journalBtn.style.display = 'none';
+      if (chatInput) {
+        chatInput.placeholder = 'Escribe una pregunta sobre Steam o tu partida actual...';
+      }
+
+      if (currentProfile && currentProfile.personaname) {
+        const game = currentProfile.current_game && currentProfile.current_game !== 'En línea' && !currentProfile.current_game.startsWith('Ninguno')
+          ? currentProfile.current_game
+          : '';
+        if (game) {
+          ctxDot.className = 'context-dot is-playing';
+          ctxTitle.textContent = 'General · Steam';
+          ctxSub.textContent = `Jugando a ${game}`;
+        } else {
+          ctxDot.className = 'context-dot is-online';
+          ctxTitle.textContent = 'General · Steam';
+          ctxSub.textContent = installedLabel || 'En línea en Steam';
+        }
+      } else {
+        ctxDot.className = 'context-dot';
+        ctxTitle.textContent = 'General · Steam';
+        ctxSub.textContent = installedLabel || 'Biblioteca y consultas generales';
+      }
+    }
+
+    function renderMessages(messages) {
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = '';
+      if (Array.isArray(messages)) {
+        messages.forEach(m => {
+          appendChatEntry(m.role || 'assistant', m.content || m.text || '', m.source === 'voice');
+        });
+      }
+      updateEmptyStateVisibility();
+    }
+
+    function toggleJournalDrawer() {
+      if (activeGameKey === 'general') return;
+      journalDrawerOpen = !journalDrawerOpen;
+      const drawer = document.getElementById('journalDrawer');
+      if (drawer) drawer.classList.toggle('is-open', journalDrawerOpen);
+      const btn = document.getElementById('journalToggleBtn');
+      if (btn) btn.classList.toggle('is-active', journalDrawerOpen);
+      if (journalDrawerOpen && currentJournal) {
+        populateJournalDrawer(currentJournal);
+      }
+    }
+
+    function closeJournalDrawer() {
+      journalDrawerOpen = false;
+      const drawer = document.getElementById('journalDrawer');
+      if (drawer) drawer.classList.remove('is-open');
+      const btn = document.getElementById('journalToggleBtn');
+      if (btn) btn.classList.remove('is-active');
+    }
+
+    function populateJournalDrawer(journal) {
+      if (!journal) return;
+      document.getElementById('journalDrawerTitle').textContent = journal.display_name || 'Diario de partida';
+      const statsParts = [];
+      const mins = Number(journal.playtime_minutes || 0);
+      if (mins > 0) statsParts.push(`${(mins / 60).toFixed(1)} h jugadas`);
+      if (journal.achievements_summary) statsParts.push(journal.achievements_summary);
+      document.getElementById('journalSteamStats').textContent = statsParts.length
+        ? statsParts.join(' · ')
+        : 'Sin estadísticas de Steam sincronizadas';
+
+      document.getElementById('journalProgress').value = journal.progress || '';
+      document.getElementById('journalBuild').value = journal.build_style || '';
+      document.getElementById('journalSummary').value = journal.summary || '';
+
+      journalDraft = {
+        active_goals: Array.isArray(journal.active_goals) ? [...journal.active_goals] : [],
+        completed: Array.isArray(journal.completed) ? [...journal.completed] : [],
+        notes: Array.isArray(journal.notes) ? [...journal.notes] : []
+      };
+      renderJournalLists();
+    }
+
+    function renderJournalLists() {
+      const goalsEl = document.getElementById('journalGoalsList');
+      const completedEl = document.getElementById('journalCompletedList');
+      const notesEl = document.getElementById('journalNotesList');
+
+      document.getElementById('journalGoalsCount').textContent = String(journalDraft.active_goals.length);
+      document.getElementById('journalCompletedCount').textContent = String(journalDraft.completed.length);
+
+      goalsEl.innerHTML = '';
+      if (!journalDraft.active_goals.length) {
+        goalsEl.innerHTML = '<div class="j-list-empty">Sin objetivos pendientes aún.</div>';
+      } else {
+        journalDraft.active_goals.forEach((goal, idx) => {
+          const row = document.createElement('div');
+          row.className = 'j-item';
+
+          const check = document.createElement('button');
+          check.type = 'button';
+          check.className = 'j-check';
+          check.title = 'Marcar como completado';
+          check.setAttribute('aria-label', `Completar ${goal}`);
+          check.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          check.onclick = () => completeDraftGoal(idx);
+
+          const txt = document.createElement('span');
+          txt.className = 'j-item-text';
+          txt.textContent = goal;
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'j-item-remove';
+          rm.title = 'Quitar objetivo';
+          rm.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+          rm.onclick = () => removeDraftGoal(idx);
+
+          row.appendChild(check);
+          row.appendChild(txt);
+          row.appendChild(rm);
+          goalsEl.appendChild(row);
+        });
+      }
+
+      completedEl.innerHTML = '';
+      if (!journalDraft.completed.length) {
+        completedEl.innerHTML = '<div class="j-list-empty">Todavía no marcaste hitos completados.</div>';
+      } else {
+        journalDraft.completed.forEach((done, idx) => {
+          const row = document.createElement('div');
+          row.className = 'j-item is-done';
+
+          const txt = document.createElement('span');
+          txt.className = 'j-item-text';
+          txt.textContent = done;
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'j-item-remove';
+          rm.title = 'Quitar';
+          rm.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+          rm.onclick = () => removeDraftCompleted(idx);
+
+          row.appendChild(txt);
+          row.appendChild(rm);
+          completedEl.appendChild(row);
+        });
+      }
+
+      notesEl.innerHTML = '';
+      if (!journalDraft.notes.length) {
+        notesEl.innerHTML = '<div class="j-list-empty">Sin notas guardadas.</div>';
+      } else {
+        journalDraft.notes.forEach((note, idx) => {
+          const row = document.createElement('div');
+          row.className = 'j-item';
+
+          const txt = document.createElement('span');
+          txt.className = 'j-item-text';
+          txt.textContent = note;
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'j-item-remove';
+          rm.title = 'Quitar nota';
+          rm.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+          rm.onclick = () => removeDraftNote(idx);
+
+          row.appendChild(txt);
+          row.appendChild(rm);
+          notesEl.appendChild(row);
+        });
+      }
+    }
+
+    function addDraftGoal() {
+      const input = document.getElementById('newGoalInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!journalDraft.active_goals.some(g => g.toLowerCase() === val.toLowerCase())) {
+        journalDraft.active_goals.push(val);
+      }
+      input.value = '';
+      renderJournalLists();
+    }
+
+    function completeDraftGoal(idx) {
+      const [item] = journalDraft.active_goals.splice(idx, 1);
+      if (item && !journalDraft.completed.some(c => c.toLowerCase() === item.toLowerCase())) {
+        journalDraft.completed.push(item);
+      }
+      renderJournalLists();
+    }
+
+    function removeDraftGoal(idx) {
+      journalDraft.active_goals.splice(idx, 1);
+      renderJournalLists();
+    }
+
+    function removeDraftCompleted(idx) {
+      journalDraft.completed.splice(idx, 1);
+      renderJournalLists();
+    }
+
+    function addDraftNote() {
+      const input = document.getElementById('newNoteInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!journalDraft.notes.some(n => n.toLowerCase() === val.toLowerCase())) {
+        journalDraft.notes.push(val);
+      }
+      input.value = '';
+      renderJournalLists();
+    }
+
+    function removeDraftNote(idx) {
+      journalDraft.notes.splice(idx, 1);
+      renderJournalLists();
+    }
+
+    async function saveJournalEdits() {
+      if (activeGameKey === 'general') return;
+      const payload = {
+        progress: document.getElementById('journalProgress').value.trim(),
+        build_style: document.getElementById('journalBuild').value.trim(),
+        summary: document.getElementById('journalSummary').value.trim(),
+        active_goals: journalDraft.active_goals,
+        completed: journalDraft.completed,
+        notes: journalDraft.notes
+      };
+
+      if (window.pywebview && window.pywebview.api) {
+        try {
+          const res = await window.pywebview.api.update_game_journal(activeGameKey, payload);
+          if (res.success) {
+            currentJournal = res.journal || currentJournal;
+            if (Array.isArray(res.threads)) gameThreads = res.threads;
+            renderGameThreads();
+            renderContextStrip();
+            if (currentJournal) populateJournalDrawer(currentJournal);
+            showToast('Diario guardado', 'El agente usará este contexto en tus próximas consultas.');
+          } else {
+            showToast('Error al guardar', res.message || '', 'error');
+          }
+        } catch (err) {
+          showToast('Error al guardar', String(err), 'error');
+        }
+      } else {
+        showToast('Diario guardado', 'Simulación en vista previa.');
+      }
+    }
+
+    async function syncGameSteam() {
+      if (activeGameKey === 'general') return;
+      const btn = document.getElementById('syncSteamBtn');
+      btn.disabled = true;
+      try {
+        if (window.pywebview && window.pywebview.api) {
+          const res = await window.pywebview.api.sync_game_steam_context(activeGameKey);
+          if (res.success && res.journal) {
+            currentJournal = res.journal;
+            if (Array.isArray(res.threads)) gameThreads = res.threads;
+            renderGameThreads();
+            renderContextStrip();
+            populateJournalDrawer(currentJournal);
+            showToast('Steam sincronizado', res.message || 'Horas y logros actualizados.');
+          } else {
+            showToast('Sin datos de Steam', res.message || 'Verifica tu Steam API Key.', 'warn');
+          }
+        }
+      } catch (err) {
+        showToast('Error de Steam', String(err), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function compactGameJournal() {
+      if (activeGameKey === 'general') return;
+      const btn = document.getElementById('compactJournalBtn');
+      btn.disabled = true;
+      try {
+        if (window.pywebview && window.pywebview.api) {
+          const res = await window.pywebview.api.compact_game_journal(activeGameKey);
+          if (res.journal) {
+            currentJournal = res.journal;
+            if (Array.isArray(res.threads)) gameThreads = res.threads;
+            renderGameThreads();
+            renderContextStrip();
+            populateJournalDrawer(currentJournal);
+          }
+          showToast(
+            res.success ? 'Diario resumido' : 'Sin cambios',
+            res.message || '',
+            res.success ? 'info' : 'warn'
+          );
+        }
+      } catch (err) {
+        showToast('Error al resumir', String(err), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openNewGameModal() {
+      const modal = document.getElementById('newGameModal');
+      const input = document.getElementById('newGameNameInput');
+      input.value = '';
+      modal.classList.remove('is-hidden');
+      renderInstalledGamesPicker();
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function closeNewGameModal() {
+      document.getElementById('newGameModal').classList.add('is-hidden');
+    }
+
+    function renderInstalledGamesPicker() {
+      const section = document.getElementById('installedGamesSection');
+      const picker = document.getElementById('installedGamesPicker');
+      const query = (document.getElementById('newGameNameInput').value || '').trim().toLowerCase();
+
+      if (!installedGames.length) {
+        section.style.display = 'none';
+        return;
+      }
+
+      const filtered = installedGames
+        .filter(g => !query || String(g.name || '').toLowerCase().includes(query))
+        .slice(0, 25);
+
+      section.style.display = filtered.length ? 'flex' : 'none';
+      picker.innerHTML = '';
+
+      filtered.forEach(g => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'installed-option';
+        btn.onclick = () => confirmCreateGameThread(g.name, g.appid);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = g.name;
+        const idSpan = document.createElement('span');
+        idSpan.className = 'installed-option-id';
+        idSpan.textContent = `#${g.appid}`;
+
+        btn.appendChild(nameSpan);
+        btn.appendChild(idSpan);
+        picker.appendChild(btn);
+      });
+    }
+
+    async function confirmCreateGameThread(customName = null, customAppId = null) {
+      const name = (customName !== null ? customName : document.getElementById('newGameNameInput').value).trim();
+      if (!name) return;
+      closeNewGameModal();
+
+      if (window.pywebview && window.pywebview.api) {
+        try {
+          const res = await window.pywebview.api.create_game_thread(name, customAppId);
+          if (res.success) {
+            activeGameKey = res.game_key;
+            currentJournal = res.journal || null;
+            if (Array.isArray(res.threads)) gameThreads = res.threads;
+            switchView('chat');
+            renderGameThreads();
+            renderMessages(res.messages || []);
+            renderContextStrip();
+            if (currentJournal) populateJournalDrawer(currentJournal);
+            showToast('Hilo listo', `Contexto activo para ${name}.`);
+          } else {
+            showToast('No se pudo crear', res.message || '', 'warn');
+          }
+        } catch (err) {
+          showToast('Error al crear hilo', String(err), 'error');
+        }
+      } else {
+        const key = 'custom:' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!gameThreads.some(t => t.game_key === key)) {
+          gameThreads.push({ game_key: key, display_name: name, active_goals: [], completed: [], notes: [], playtime_minutes: 0 });
+        }
+        selectGameThread(key, true);
+      }
+    }
+
+    async function deleteGameThread(gameKey, displayName) {
+      if (!gameKey || gameKey === 'general') return;
+      if (window.pywebview && window.pywebview.api) {
+        try {
+          const res = await window.pywebview.api.delete_game_thread(gameKey);
+          if (res.success) {
+            activeGameKey = res.game_key || 'general';
+            currentJournal = res.journal || null;
+            if (Array.isArray(res.threads)) gameThreads = res.threads;
+            closeJournalDrawer();
+            renderGameThreads();
+            renderMessages(res.messages || []);
+            renderContextStrip();
+            showToast('Hilo eliminado', `Se borró la memoria de ${displayName || gameKey}.`);
+          }
+        } catch (err) {
+          showToast('Error al eliminar', String(err), 'error');
+        }
+      }
+    }
+
+    function updateEmptyStateVisibility() {
+      const hasMessages = document.getElementById('chatMessages').children.length > 0;
+      document.getElementById('emptyState').classList.toggle('is-hidden', hasMessages);
+      document.getElementById('clearChatBtn').style.display = hasMessages ? 'inline-flex' : 'none';
+    }
+
+    function appendChatEntry(role, text, isVoice = false) {
+      const container = document.getElementById('chatMessages');
+      const isUser = role === 'user';
+
+      const entry = document.createElement('article');
+      entry.className = `message-entry ${isUser ? 'is-user' : 'is-assistant'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'message-meta';
+      const author = document.createElement('span');
+      author.textContent = isUser ? 'Tú' : 'SteamAgent';
+      meta.appendChild(author);
+
+      if (isVoice) {
+        const tag = document.createElement('span');
+        tag.className = 'voice-tag';
+        tag.textContent = 'Voz';
+        meta.appendChild(tag);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'message-body';
+      body.textContent = text;
+
+      entry.appendChild(meta);
+      entry.appendChild(body);
+      container.appendChild(entry);
+
+      updateEmptyStateVisibility();
+      const scroll = document.getElementById('chatScroll');
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    function appendThinkingIndicator() {
+      const container = document.getElementById('chatMessages');
+      const el = document.createElement('div');
+      el.id = 'thinkingIndicator';
+      el.className = 'thinking-line';
+      el.innerHTML = '<span class="thinking-spinner" aria-hidden="true"></span><span>Pensando…</span>';
+      container.appendChild(el);
+      const scroll = document.getElementById('chatScroll');
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    function removeThinkingIndicator() {
+      const el = document.getElementById('thinkingIndicator');
+      if (el) el.remove();
+    }
+
+    async function handleChatSubmit(event) {
+      if (event) event.preventDefault();
+      const msg = chatInputEl.value.trim();
+      if (!msg) return;
+      chatInputEl.value = '';
+      chatInputEl.style.height = 'auto';
+      await sendChatToBackend(msg);
+    }
+
+    async function sendQuickPrompt(prompt) {
+      switchView('chat');
+      await sendChatToBackend(prompt);
+    }
+
+    async function sendChatToBackend(msg) {
+      appendChatEntry('user', msg, false);
+      const sendBtn = document.getElementById('sendChatBtn');
+      sendBtn.disabled = true;
+      appendThinkingIndicator();
+
+      if (window.pywebview && window.pywebview.api) {
+        try {
+          const res = await window.pywebview.api.send_chat_message(msg, activeGameKey);
+          removeThinkingIndicator();
+          appendChatEntry('assistant', res.response || 'No se recibió respuesta del proveedor.', false);
+          if (Array.isArray(res.threads)) {
+            gameThreads = res.threads;
+            renderGameThreads();
+          }
+          if (res.journal && (!res.game_key || res.game_key === activeGameKey)) {
+            currentJournal = res.journal;
+            renderContextStrip();
+            if (journalDrawerOpen) populateJournalDrawer(currentJournal);
+          }
+        } catch (err) {
+          removeThinkingIndicator();
+          appendChatEntry('assistant', `No se pudo completar la consulta: ${err}`, false);
+        } finally {
+          sendBtn.disabled = false;
+          chatInputEl.focus();
+        }
+      } else {
+        setTimeout(() => {
+          removeThinkingIndicator();
+          appendChatEntry('assistant', 'Vista previa local sin backend Python conectado.', false);
+          sendBtn.disabled = false;
+        }, 350);
+      }
+    }
+
+    async function clearChatHistory() {
+      document.getElementById('chatMessages').innerHTML = '';
+      updateEmptyStateVisibility();
+      if (window.pywebview && window.pywebview.api) {
+        const res = await window.pywebview.api.clear_chat(activeGameKey, false);
+        if (Array.isArray(res.threads)) {
+          gameThreads = res.threads;
+          renderGameThreads();
+        }
+        showToast('Conversación limpiada', res.message || 'El historial se reinició.');
+      }
     }
 
     async function toggleAssistantService() {
       if (window.pywebview && window.pywebview.api) {
         const res = await window.pywebview.api.toggle_agent();
-        updateServiceStatusUI(res.running);
-        showToast(res.running ? "Asistente Activado" : "Asistente Pausado", res.message);
+        updateServiceStatusUI(Boolean(res.running), res.state, res.message);
+        showToast(
+          res.running ? 'Voz activada' : 'Voz detenida',
+          res.message,
+          res.state === 'ERROR' ? 'error' : 'info'
+        );
       } else {
-        updateServiceStatusUI(!isServiceActive);
+        updateServiceStatusUI(!isServiceActive, !isServiceActive ? 'IDLE' : 'STOPPED', '');
       }
     }
 
     async function saveConfiguration() {
       onKeyInputChange();
-      const saveBtn = document.getElementById('saveConfigBtn');
-      saveBtn.classList.add('scale-95');
-      setTimeout(() => saveBtn.classList.remove('scale-95'), 150);
+      onModelSelectChange();
+      const hotkey = document.getElementById('voiceHotkeySelect').value;
+      document.getElementById('hotkeyBadge').textContent = hotkey.toUpperCase();
 
       const payload = {
         llm_provider: currentProvider,
+        llm_model: selectedModels[currentProvider],
+        models: selectedModels,
         openai_api_key: apiKeys.openai,
         groq_api_key: apiKeys.groq,
         google_api_key: apiKeys.gemini,
         anthropic_api_key: apiKeys.anthropic,
         steam_api_key: document.getElementById('steamApiKey').value,
-        steam_user_id: document.getElementById('steamIdInput').value
+        steam_user_id: document.getElementById('steamIdInput').value,
+        steam_country_code: (document.getElementById('steamCountryCode').value || 'AR').toUpperCase(),
+        voice_stt_provider: document.getElementById('voiceSttSelect').value,
+        voice_tts_rate: document.getElementById('voiceTtsRateSelect').value || '+15%',
+        voice_hotkey: hotkey,
+        anti_spoiler_mode: antiSpoilerEnabled,
+        overlay_enabled: overlayEnabled,
+        overlay_position: document.getElementById('overlayPositionSelect').value || 'top-right',
+        close_to_tray: closeToTrayEnabled
       };
 
       if (window.pywebview && window.pywebview.api) {
         const res = await window.pywebview.api.save_config(payload);
-        if (res.steam_profile) {
-          updateSteamProfileUI(res.steam_profile);
-        }
-        showToast("Configuración guardada", res.message || "Variables sincronizadas en .env correctamente.");
+        if (res.steam_profile) updateSteamProfileUI(res.steam_profile);
+        showToast(
+          res.success ? 'Cambios guardados' : 'No se pudo guardar',
+          res.message || 'Archivo .env actualizado.',
+          res.success ? 'info' : 'error'
+        );
       } else {
-        showToast("Configuración guardada", "Modo simulación: variables guardadas.");
+        showToast('Cambios guardados', 'Simulación en vista previa.');
       }
     }
 
     async function testAllConnections() {
       const btn = document.getElementById('testConnBtn');
-      const icon = document.getElementById('connTestIcon');
+      const dot = document.getElementById('connTestIcon');
       const label = document.getElementById('connTestLabel');
 
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-steam-blue animate-spin"></i><span>Verificando...</span>`;
-      lucide.createIcons();
+      dot.className = 'conn-dot is-warn';
+      label.textContent = 'Verificando Steam y el proveedor de IA…';
 
       if (window.pywebview && window.pywebview.api) {
         try {
           const res = await window.pywebview.api.test_connection();
-          btn.disabled = false;
           if (res.ai_ok && res.steam_ok) {
-            btn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span class="text-emerald-300">Conexiones OK</span>`;
-            icon.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]";
-            label.textContent = "Servicios Operativos";
-            showToast("Verificación Exitosa", res.message);
+            dot.className = 'conn-dot is-ok';
+            label.textContent = res.message;
+            showToast('Conexiones verificadas', res.message);
           } else {
-            btn.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400"></i><span class="text-amber-300">Detalles detectados</span>`;
-            icon.className = "w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_#f59e0b]";
-            label.textContent = "Revisa las claves";
-            showToast("Aviso de Conexión", res.message);
+            dot.className = 'conn-dot is-warn';
+            label.textContent = res.message;
+            showToast('Revisa tus credenciales', res.message, 'warn');
           }
         } catch (err) {
+          dot.className = 'conn-dot is-err';
+          label.textContent = 'Falló la comprobación';
+          showToast('Error de conexión', String(err), 'error');
+        } finally {
           btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="x-circle" class="w-3.5 h-3.5 text-rose-400"></i><span class="text-rose-300">Error</span>`;
-          showToast("Error de prueba", String(err));
         }
       } else {
-        setTimeout(() => {
-          btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span class="text-emerald-300">Conexiones OK</span>`;
-          icon.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]";
-          label.textContent = "Servicios Operativos";
-          showToast("Verificación Completada", "Simulación: APIs respondiendo correctamente.");
-          lucide.createIcons();
-        }, 1200);
+        btn.disabled = false;
+        dot.className = 'conn-dot is-ok';
+        label.textContent = 'Vista previa sin backend';
       }
-
-      setTimeout(() => {
-        btn.innerHTML = `<i data-lucide="activity" class="w-3.5 h-3.5 text-steam-blue"></i><span>Probar Conexiones</span>`;
-        lucide.createIcons();
-      }, 4000);
     }
 
     async function refreshSteamData() {
       if (window.pywebview && window.pywebview.api) {
         const config = await window.pywebview.api.get_config();
+        installedGamesCount = Number(config.installed_games_count || 0);
         updateSteamProfileUI(config.steam_profile);
-        showToast("Perfil Actualizado", "Datos de Steam sincronizados.");
+        showToast('Perfil actualizado', 'Estado de Steam sincronizado.');
       }
     }
 
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
-      const isPassword = input.type === 'password';
-      input.type = isPassword ? 'text' : 'password';
-      btn.innerHTML = isPassword 
-        ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' 
-        : '<i data-lucide="eye" class="w-4 h-4"></i>';
-      lucide.createIcons();
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
     }
 
     function minimizeWindow() {
-      if (window.pywebview && window.pywebview.api) {
-        window.pywebview.api.minimize_window();
-      }
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.minimize_window();
     }
 
     function closeWindow() {
-      if (window.pywebview && window.pywebview.api) {
-        window.pywebview.api.close_window();
-      }
+      if (window.pywebview && window.pywebview.api) window.pywebview.api.close_window();
     }
 
     let toastTimeout;
-    function showToast(title, message) {
+    function showToast(title, message, variant = 'info') {
       const toast = document.getElementById('toastNotification');
       document.getElementById('toastTitle').textContent = title;
-      document.getElementById('toastMessage').textContent = message;
-
-      toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
+      document.getElementById('toastMessage').textContent = message || '';
+      toast.className = 'toast is-visible' + (variant === 'warn' ? ' is-warn' : variant === 'error' ? ' is-error' : '');
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
-      }, 3500);
+        toast.classList.remove('is-visible');
+      }, 3400);
     }
 
     function showSteamIdHelp() {
-      document.getElementById('steamIdModal').classList.remove('hidden');
+      document.getElementById('steamIdModal').classList.remove('is-hidden');
     }
     function closeSteamIdHelp() {
-      document.getElementById('steamIdModal').classList.add('hidden');
+      document.getElementById('steamIdModal').classList.add('is-hidden');
     }
   </script>
 </body>

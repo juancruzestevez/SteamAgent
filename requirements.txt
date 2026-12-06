@@ -1,41 +1,46 @@
-# --- CORE ---
-langchain>=0.3.0
-langchain-community>=0.4.0
-langchain-core>=1.4.0
-langchain-classic>=1.0.0
-langchain-google-genai>=4.2.0
-langchain-groq>=0.2.0            # Alternativa gratuita (Llama 3)
-
-# --- IA & LLM ---
-google-generativeai>=0.8.0
-langchain-openai>=0.1.0
-langchain-anthropic>=0.1.0
+# --- CORE & LANGCHAIN ---
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+langchain-groq>=0.2.0
+langchain-google-genai>=2.0.0
+langchain-openai>=0.2.0
+langchain-anthropic>=0.2.0
 
 # --- TOOLS & SERVICES ---
-requests>=2.31.0                 # Para la API de Steam
-ddgs>=9.14.0                     # Para la herramienta de búsqueda web
-youtube-transcript-api>=0.6.0    # (Para la Card 1.2 próximamente)
+requests>=2.31.0
+ddgs>=9.0.0
+youtube-transcript-api>=1.0.0
+beautifulsoup4>=4.12.0
+rank-bm25>=0.2.2
+mss>=10.0.0
+pillow>=10.0.0
 
-# --- UTILS ---
-python-dotenv>=1.0.0             # Gestión de .env
-pydantic>=2.10.0                 # Validación de datos
-pydantic-settings>=2.7.0         # BaseSettings (config desde .env)
-youtube-transcript-api==1.2.4
-beautifulsoup4==4.15.0
-langchain-community==0.4.2
-rank-bm25==0.2.2
-discord.py==2.7.1
-pytest-asyncio==1.4.0
-mss==10.2.0
-edge-tts==7.2.8
-numpy==2.4.6
-openai-whisper==20250625
-pygame==2.6.1
-pynput==1.8.2
-sounddevice==0.5.5
-soundfile==0.14.0
+# --- CONFIG & UTILS ---
+python-dotenv>=1.0.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# --- VOZ (STT/TTS) ---
+edge-tts>=7.0.0
+numpy>=1.26.0
+pygame>=2.6.0
+pynput>=1.7.7
+sounddevice>=0.5.0
+faster-whisper>=1.1.0
+# Opcional si prefieres openai-whisper en lugar de Groq API o faster-whisper:
+# openai-whisper>=20240930
+
+# --- DISCORD ---
+discord.py>=2.4.0
 
 # --- DESKTOP GUI ---
-pywebview>=6.2.0
-PyQt6>=6.11.0
-PyQt6-WebEngine>=6.11.0
+pywebview>=5.3.0
+# En Linux sin GTK, descomenta las siguientes líneas:
+# PyQt6>=6.7.0
+# PyQt6-WebEngine>=6.7.0
+
+# --- DESARROLLO & TESTS ---
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+ruff>=0.8.0

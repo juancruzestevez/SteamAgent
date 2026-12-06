@@ -1,84 +1,161 @@
 <div align="center">
-  <h1>🎮 SteamAgent</h1>
-  <p>Tu asistente personal de videojuegos. Juega sin interrupciones, descubre nuevas joyas en tu biblioteca y nunca más te quedes trabado.</p>
+  <img src="docs/assets/social-preview.png" alt="SteamAgent — Open-Source AI Gaming Companion for Steam" width="100%" />
+
+  <h1>SteamAgent</h1>
+  <p><strong>Open-source AI gaming companion for Steam</strong> — Push-To-Talk in-game voice, persistent per-game journals (SQLite + FTS5), screen vision, native Win32 HUD overlay, and Discord bot.</p>
+
+  <p>
+    <a href="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml"><img src="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/juancruzestevez/SteamAgent/releases"><img src="https://img.shields.io/github/v/release/juancruzestevez/SteamAgent?include_prereleases&label=release&color=e8a33d" alt="Latest Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4fa3ff.svg" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff" />
+  </p>
+
+  <p>
+    <strong>English</strong> · <a href="README.es.md">Español</a>
+  </p>
 </div>
 
 ---
 
-## 🚀 ¿Por qué SteamAgent?
+## Why SteamAgent?
 
-Todos hemos estado ahí: estás inmerso en una partida increíble, la tensión está al máximo y de repente... te trabas. Tienes que pausar el juego, minimizar, abrir el navegador, esquivar spoilers en foros y buscar una guía para saber cómo avanzar. O tal vez miras tu biblioteca de 300 juegos y sientes que "no tienes nada para jugar".
+Most AI tools force you to Alt-Tab, lose track of your playthrough across sessions, or burn GPU/VRAM with heavy local models while you are gaming. **SteamAgent** is a lightweight, Bring-Your-Own-Key (BYOK) desktop companion engineered for **0% local GPU overhead** and **minimal token usage**:
 
-**SteamAgent nació para eliminar esas fricciones.**
-
-Es mucho más que un simple chatbot; es tu compañero de aventuras. SteamAgent se conecta directamente a tu cuenta y entiende tu contexto. Ya sea que necesites ayuda táctica en tiempo real, descubrir qué juego de tu inmensa biblioteca encaja con tu humor actual, o simplemente quieras saber qué logros te faltan para platinar tu juego favorito, SteamAgent está ahí para ti.
-
----
-
-## ✨ Lo que SteamAgent puede hacer por ti
-
-* 🎯 **Asistencia Contextual (¡Próximamente!)**: SteamAgent sabe a qué estás jugando. Pídele ayuda y te dará consejos específicos sin que tengas que explicarle dónde estás ni hacer tab-out.
-* 📚 **Curador de Biblioteca Personal**: ¿No sabes qué jugar? SteamAgent analiza tus gustos y el tiempo que le has dedicado a tus juegos para recomendarte joyas ocultas que ya posees.
-* 🏆 **Cazador de Logros**: Pregúntale qué te falta para completar tu juego y te armará una guía rápida con tus próximos objetivos.
-* 🌐 **Buscador en Tiempo Real**: Si necesitas guías, lore de una saga o la última actualización de un parche, el agente navega por internet y te resume lo más importante en segundos.
-
----
-
-## 🚀 Cómo empezar a usarlo
-
-Para llevar a SteamAgent a tu computadora, solo necesitas seguir estos sencillos pasos:
-
-1. **Descarga la app:**
-   ```bash
-   git clone git@github.com:juancruzestevez/SteamAgent.git
-   cd SteamAgent
-   ```
-
-2. **Prepara el entorno:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate  # En Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-
-3. **Conecta tus cuentas:**
-   Copia el archivo base y agrega tus claves:
-   ```bash
-   cp .env.example .env
-   ```
-   Abre el archivo `.env` y pon tu `STEAM_API_KEY` (tu pase a los servidores de Steam), tu `STEAM_USER_ID` y elige qué "cerebro" quieres que use el agente añadiendo una API Key de OpenAI (ChatGPT), Anthropic (Claude), Groq o Google Gemini.
-
-4. **¡Arranca!**
-   ```bash
-   python -m src.main
-   ```
+- **Push-To-Talk In-Game Voice (`F9`)**: Hold a hotkey while playing to ask for boss tips, builds, achievements, or screen analysis—get concise spoken answers (Edge-TTS with configurable speed) and interrupt instantly (*barge-in*).
+- **Per-Game Journal & Persistent Conversations ("Diario de Partida")**:
+  - **3-layer SQLite WAL + FTS5 architecture** (`data/memory.db`) with zero external vector databases or GPU usage.
+  - Compact per-game journal (~150–220 tokens: progress, build/style, pending goals, completed milestones, notes, Steam playtime & achievement stats) always kept in context.
+  - Sliding conversation window (`3` exchanges in voice, `6` in text) + on-demand FTS5 BM25 recall (`recall_game_memory`) costing **0 tokens** unless needed.
+  - Live updates via `update_game_journal`, automatic background compaction every 8 exchanges, and manual **0-token** editing in the UI.
+  - **Zero background polling**: active game detection runs on-demand in `<2 ms` only when you release the voice hotkey.
+- **Native Win32 HUD Overlay & System Tray**: Translucent, click-through in-game status indicator + close-to-tray background mode so voice stays active even when the main window is closed.
+- **Screen Vision & Anti-Spoiler Mode**: Captures the active game monitor on demand for visual hints, and gives progressive spoiler-free nudges when Anti-Spoiler Mode is enabled.
+- **Local + Web Steam Integration**: Reads installed games (`libraryfolders.vdf`), suggests accessible missing achievements, checks regional prices & patch notes, and opens games via whitelisted `steam://` URIs.
+- **Secure Discord Bot**: Isolated per-user/channel memory, optional user allowlist (`DISCORD_ALLOWED_USER_IDS`), and automatic exclusion of private local tools.
 
 ---
 
-## 🤓 Para Desarrolladores y Entusiastas
+## Screenshots
 
-Debajo de esta interfaz amigable, SteamAgent es un proyecto robusto diseñado con las mejores prácticas de la Ingeniería de IA actual. Si te interesa el código, esto es lo que encontrarás:
-
-### 1. Arquitectura de Agente ReAct (LangChain)
-En lugar de procesar un prompt linealmente, el agente utiliza el patrón **ReAct (Reasoning and Acting)**. Esto se traduce en un bucle donde el LLM:
-1. Piensa sobre la solicitud del usuario (Thought).
-2. Selecciona una herramienta para obtener contexto real (Action).
-3. Analiza el resultado devuelto por la herramienta (Observation).
-4. Repite el proceso o entrega una respuesta final si ya posee los datos necesarios.
-
-### 2. Multi-Provider Híbrido (Patrón Factory)
-El sistema es agnóstico al modelo de lenguaje. Mediante la clase `SteamAgent` implementamos un patrón similar a un Factory que instancia dinámicamente conectores de LangChain (`ChatGroq`, `ChatGoogleGenerativeAI`, `ChatOpenAI`, `ChatAnthropic`) basándose en una validación estricta de variables de entorno, priorizando el proveedor preferido sin modificar la lógica interna.
-
-### 3. Caché SQLite Decorado (Optimización)
-Para evitar saturar la cuota de la API de Steam y lograr tiempos de respuesta de milisegundos, implementamos un sistema de caché persistente. 
-La magia ocurre en `cache_manager.py`, donde un **Decorator** de Python (`@cached`) intercepta las llamadas HTTP, verifica el *Time-To-Live (TTL)* en una base local SQLite, y decide si hacer la petición web o retornar la data parseada directamente desde disco.
-
-### 4. Gestión de Memoria y Pydantic
-* **Context Window**: Se utiliza `ConversationBufferWindowMemory` para pasar el historial de conversación en el prompt template sin desbordar el límite de tokens del LLM.
-* **Seguridad (Fail-Fast)**: Toda la configuración hereda de `BaseSettings` (Pydantic), garantizando que cualquier error de entorno impida el arranque de la app, salvaguardando contra errores impredecibles en runtime.
+| Per-Game Threads & Slide-Over Game Journal | Hot-Reloadable Settings (No Manual `.env` Required) |
+| :---: | :---: |
+| ![SteamAgent Desktop Journal](docs/assets/desktop-journal.png) | ![SteamAgent Desktop Settings](docs/assets/desktop-config.png) |
 
 ---
 
-<div align="center">
-  <p>Construido con pasión por los videojuegos y la IA por <b>Juan Cruz Estevez</b>.</p>
-</div>
+## Quick Start
+
+### Option 1 — Windows Portable Executable (Recommended, No Python Required)
+
+1. Download **`SteamAgent-v1.0.0-windows-x64.zip`** from the [**Releases**](https://github.com/juancruzestevez/SteamAgent/releases) page and extract it anywhere.
+2. Double-click **`SteamAgent.exe`**.
+3. On first launch, SteamAgent opens **Settings** automatically. Paste your AI API key (Groq's free tier is recommended for fast voice + chat) and optional Steam Web API key, then click **Save** — no manual `.env` file editing needed.
+
+> **Note:** On first run, Windows SmartScreen may warn that the executable is unsigned (*More info → Run anyway*). You can verify the ZIP against `SHA256SUMS.txt` attached to each release or run directly from source below.
+
+### Option 2 — Run from Source (Windows / Linux / macOS)
+
+#### Windows (PowerShell)
+```powershell
+git clone https://github.com/juancruzestevez/SteamAgent.git
+cd SteamAgent
+.\setup.ps1
+.\run_gui.ps1
+```
+
+#### Linux / macOS
+```bash
+git clone https://github.com/juancruzestevez/SteamAgent.git
+cd SteamAgent
+chmod +x setup.sh run_gui.sh
+./setup.sh
+./run_gui.sh
+```
+
+#### Execution Modes
+```bash
+python -m src.ui.app    # Desktop App (Chat + Per-Game Journal + Voice + Settings)
+python -m src.main      # Interactive CLI (includes /diario command)
+python -m src.voice     # Headless Push-To-Talk Voice Assistant
+python -m src.bot       # Discord Bot
+```
+
+Or install with optional extras from `pyproject.toml`:
+```bash
+pip install -e ".[voice,gui,discord,dev]"
+```
+
+---
+
+## Supported Providers (Bring Your Own Key)
+
+SteamAgent runs 100% locally with **no subscriptions or central backend**—you connect directly to your preferred provider:
+
+| Provider | Chat & Tools | Screen Vision | Voice STT | Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **Groq** | Yes | Yes | **Whisper API (Fastest)** | Generous free tier; ideal for low-latency in-game voice |
+| **Google Gemini** | Yes | Yes | Fallback | Great multimodal vision & free tier |
+| **OpenAI** | Yes | Yes | Fallback | `gpt-4o-mini` / `gpt-4o` |
+| **Anthropic Claude** | Yes | Yes | Fallback | `claude-3-5-sonnet` / `haiku` |
+
+<details>
+<summary><strong>How to get free API keys (Groq + Steam Web API)</strong></summary>
+
+1. **Groq API Key (Free tier):** Create a key at [console.groq.com/keys](https://console.groq.com/keys) and paste it under *Settings → AI → Groq*.
+2. **Steam Web API Key (Free, optional):** Generate one at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name like `localhost` works).
+3. **SteamID64:** Find your 17-digit ID in Steam → *Account Details* (also explained inside the Settings help modal).
+
+</details>
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    U["Player (Voice F9 / Desktop GUI / CLI)"] --> R["GameContextResolver\nOn-demand (<2ms local / cached Steam)"]
+    R -->|game_key| DB[("data/memory.db\nSQLite WAL + FTS5")]
+    DB -->|Layer 1: Game Journal ~180 tok| SYS["SystemMessage\n(Cache-friendly static prefix)"]
+    DB -->|Layer 2: Sliding Window\n3 voice / 6 text| HIST["Recent History"]
+    DB -.->|Layer 3: FTS5 BM25\n0 tok by default| REC["Tool: recall_game_memory"]
+    SYS & HIST --> AGENT["SteamAgent\nNative LangChain Tool Calling"]
+    AGENT -->|Live update| UPD["Tool: update_game_journal"]
+    UPD --> DB
+    AGENT -->|Every 8 exchanges\nasync daemon thread| COMP["GameJournalCompactor"]
+    COMP --> DB
+    AGENT --> TOOLS["Steam API · Local VDF · Vision\nWeb Search · YouTube · Wiki RAG"]
+```
+
+- **Native Tool Calling (`langchain_core`):** Typed `StructuredTool` + Pydantic schemas across all 4 providers.
+- **SQLite WAL Caching (`src/cache/cache_manager.py`):** Deterministic instance-independent cache keys that never cache error payloads.
+- **Portable Frozen Paths (`src/config/paths.py`):** Clean separation between read-only bundled UI assets (`sys._MEIPASS`) and persistent user data (`.env`, `data/memory.db`).
+
+---
+
+## Development & Tests
+
+```bash
+ruff check src tests
+pytest -v
+```
+
+All tests run 100% offline with mocked APIs. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and [SECURITY.md](SECURITY.md) for security details.
+
+---
+
+## Roadmap
+
+- [ ] Optional signed Windows installer & Linux AppImage releases
+- [ ] Export / import game journals as Markdown
+- [ ] Custom voice TTS voice selector inside Settings
+- [ ] Optional OAuth / local LLM (Ollama) provider toggle
+
+---
+
+## License & Disclaimer
+
+Released under the [MIT License](LICENSE).
+
+*SteamAgent is an independent open-source project and is not affiliated with, endorsed by, or connected to Valve Corporation or Steam.*
