@@ -40,8 +40,8 @@ La mayoría de los asistentes de IA te obligan a hacer Alt+Tab, olvidan cómo va
 ## SteamAgent en Acción
 
 <div align="center">
-  <img src="docs/assets/demo.gif" alt="Recorrido interactivo de SteamAgent: Voz Push-To-Talk, Diario de Partida, selector de juegos instalados y Configuración en caliente" width="96%" />
-  <p><em>Hilos por juego → Voz Push-To-Talk (<code>F9</code>) → Diario de Partida → Completar objetivos (0 tokens) → Selector de juegos instalados → Configuración BYOK en caliente</em></p>
+  <img src="docs/assets/demo-usage.gif" alt="Uso diario de SteamAgent: chat con memoria por juego, Diario de Partida, completar objetivos y modo voz en segundo plano con HUD Win32 y bandeja del sistema" width="96%" />
+  <p><em>Chat por juego con recuerdo episódico → Diario de Partida → Completar objetivos (0 tokens) → Ocultar en la bandeja del sistema con voz y HUD Win32 activos (<code>F9</code>)</em></p>
 </div>
 
 <details>
@@ -56,6 +56,11 @@ La mayoría de los asistentes de IA te obligan a hacer Alt+Tab, olvidan cómo va
 ---
 
 ## Inicio Rápido
+
+<div align="center">
+  <img src="docs/assets/demo-setup.gif" alt="Configuración inicial de SteamAgent: elegir Groq, pegar API key, verificar conexiones, guardar y abrir primer juego instalado" width="96%" />
+  <p><em>Configuración inicial directa desde la app — elige proveedor, pega tu clave, guarda y abre tu primer juego instalado en segundos (sin tocar ningún <code>.env</code> a mano)</em></p>
+</div>
 
 ### Opción 1 — Ejecutable Portátil para Windows (Recomendado, sin instalar Python)
 

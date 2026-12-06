@@ -40,8 +40,8 @@ Most AI tools force you to Alt-Tab, lose track of your playthrough across sessio
 ## In Action
 
 <div align="center">
-  <img src="docs/assets/demo.gif" alt="SteamAgent interactive walkthrough: Push-To-Talk voice, Per-Game Journal, New Game picker, and Hot-Reloadable Settings" width="96%" />
-  <p><em>Per-game threads → Push-To-Talk voice (<code>F9</code>) → Slide-over Game Journal → Completing goals (0 tokens) → Installed Steam games picker → Hot-reloadable BYOK Settings</em></p>
+  <img src="docs/assets/demo-usage.gif" alt="SteamAgent daily usage: chat with per-game memory, slide-over Game Journal, completing goals, and background voice mode with Win32 HUD and System Tray icon" width="96%" />
+  <p><em>Per-game chat & episodic recall → Slide-over Game Journal → Completing goals (0 tokens) → Close to System Tray with live in-game Win32 HUD (<code>F9</code>)</em></p>
 </div>
 
 <details>
@@ -56,6 +56,11 @@ Most AI tools force you to Alt-Tab, lose track of your playthrough across sessio
 ---
 
 ## Quick Start
+
+<div align="center">
+  <img src="docs/assets/demo-setup.gif" alt="SteamAgent Quick Start setup: select Groq, paste API key, verify connections, save, and pick an installed Steam game" width="96%" />
+  <p><em>First-run setup directly inside the UI — pick provider, paste key, save, and create your first game thread in seconds (no manual <code>.env</code> editing required)</em></p>
+</div>
 
 ### Option 1 — Windows Portable Executable (Recommended, No Python Required)
 
