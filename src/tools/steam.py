@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from langchain_core.tools import StructuredTool
@@ -429,7 +429,7 @@ def get_game_news_tool(
     for item in news_items:
         ts = item.get("date", 0)
         date_str = (
-            datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+            datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%d")
             if ts
             else "Fecha desconocida"
         )

@@ -8,7 +8,7 @@
     <a href="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml"><img src="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://github.com/juancruzestevez/SteamAgent/releases"><img src="https://img.shields.io/github/v/release/juancruzestevez/SteamAgent?include_prereleases&label=release&color=e8a33d" alt="Último Release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4fa3ff.svg" alt="Licencia: MIT" /></a>
-    <img src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg" alt="Python 3.11+" />
     <img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff" />
   </p>
 
@@ -37,11 +37,21 @@ La mayoría de los asistentes de IA te obligan a hacer Alt+Tab, olvidan cómo va
 
 ---
 
-## Capturas de Pantalla
+## SteamAgent en Acción
+
+<div align="center">
+  <img src="docs/assets/demo.gif" alt="Recorrido interactivo de SteamAgent: Voz Push-To-Talk, Diario de Partida, selector de juegos instalados y Configuración en caliente" width="96%" />
+  <p><em>Hilos por juego → Voz Push-To-Talk (<code>F9</code>) → Diario de Partida → Completar objetivos (0 tokens) → Selector de juegos instalados → Configuración BYOK en caliente</em></p>
+</div>
+
+<details>
+<summary><strong>Ver capturas en resolución completa</strong></summary>
 
 | Hilos por Juego y Diario de Partida | Configuración en Caliente (sin editar `.env` a mano) |
 | :---: | :---: |
 | ![Diario de Partida en SteamAgent](docs/assets/desktop-journal.png) | ![Configuración en SteamAgent](docs/assets/desktop-config.png) |
+
+</details>
 
 ---
 

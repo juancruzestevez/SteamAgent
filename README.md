@@ -8,7 +8,7 @@
     <a href="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml"><img src="https://github.com/juancruzestevez/SteamAgent/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://github.com/juancruzestevez/SteamAgent/releases"><img src="https://img.shields.io/github/v/release/juancruzestevez/SteamAgent?include_prereleases&label=release&color=e8a33d" alt="Latest Release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4fa3ff.svg" alt="License: MIT" /></a>
-    <img src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg" alt="Python 3.10+" />
+    <img src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg" alt="Python 3.11+" />
     <img src="https://img.shields.io/badge/code%20style-ruff-261230.svg" alt="Ruff" />
   </p>
 
@@ -37,11 +37,21 @@ Most AI tools force you to Alt-Tab, lose track of your playthrough across sessio
 
 ---
 
-## Screenshots
+## In Action
+
+<div align="center">
+  <img src="docs/assets/demo.gif" alt="SteamAgent interactive walkthrough: Push-To-Talk voice, Per-Game Journal, New Game picker, and Hot-Reloadable Settings" width="96%" />
+  <p><em>Per-game threads → Push-To-Talk voice (<code>F9</code>) → Slide-over Game Journal → Completing goals (0 tokens) → Installed Steam games picker → Hot-reloadable BYOK Settings</em></p>
+</div>
+
+<details>
+<summary><strong>View full-resolution screenshots</strong></summary>
 
 | Per-Game Threads & Slide-Over Game Journal | Hot-Reloadable Settings (No Manual `.env` Required) |
 | :---: | :---: |
 | ![SteamAgent Desktop Journal](docs/assets/desktop-journal.png) | ![SteamAgent Desktop Settings](docs/assets/desktop-config.png) |
+
+</details>
 
 ---
 
